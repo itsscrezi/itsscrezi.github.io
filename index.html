@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0b0b">
   <meta name="description" content="CREZI is an independent Albanian music producer and artist. Listen to releases and production credits, or get in touch for beats and collaborations.">
   <title>CREZI</title>
-  <script>try{document.documentElement.dataset.theme=localStorage.getItem('crezi-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('crezi-theme')||'dark';var m=localStorage.getItem('crezi-motion');if(m)document.documentElement.dataset.motion=m}catch(e){document.documentElement.dataset.theme='dark'}</script>
   <link rel="canonical" href="https://itsscrezi.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CREZI">
@@ -338,6 +338,107 @@ button,input,select,textarea{font:inherit}
 .pager-button:disabled{opacity:.35;cursor:not-allowed}
 .pager-button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pager-gap{color:var(--muted);padding:0 4px}
+/* ===== PART 4: settings window + plain, quiet motion ===== */
+.hero-portrait{animation:none}
+.language-visual-menu:not([hidden]),.mobile-menu:not([hidden]),#musicGrid .spotify-player-shell:not([hidden]){animation:fade .3s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.settings-panel{width:min(520px,calc(100% - 28px));max-height:calc(100dvh - 28px);margin:auto;padding:0;border:1px solid var(--line);border-top:3px solid var(--accent);background:var(--surface);color:var(--text);box-shadow:0 30px 80px rgba(0,0,0,.45);overflow-y:auto}
+.settings-panel::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html:has(.settings-panel[open]){overflow:hidden}
+.settings-card{display:flex;flex-direction:column;gap:12px;padding:clamp(18px,4vw,30px)}
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}
+.settings-head h2{margin:0;font:700 clamp(1.7rem,6vw,2.4rem)/1 "Space Grotesk",Arial,sans-serif;letter-spacing:-.06em;text-transform:uppercase;overflow-wrap:anywhere}
+.settings-head .icon-button{flex:none}
+.setting-row{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:62px;padding:0 18px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;text-align:left;cursor:pointer;transition:border-color .2s ease}
+.setting-row:hover,.setting-row:focus-visible{border-color:var(--accent)}
+.row-label{display:flex;align-items:center;gap:12px}
+.row-label svg,.setting-row .chev{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon-sun-s,:root[data-theme="light"] .icon-moon-s{display:none}
+:root[data-theme="light"] .icon-sun-s{display:block}
+.switch{position:relative;flex:none;width:48px;height:26px;border-radius:99px;background:rgba(128,128,128,.45);transition:background .2s ease}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s ease}
+[aria-checked="true"] .switch,[data-on="true"] .switch{background:var(--accent)}
+[aria-checked="true"] .switch::after,[data-on="true"] .switch::after{transform:translateX(22px)}
+#shareToggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.share-box{display:none;flex:none}
+.share-box.is-open{display:block;animation:fade .25s ease}
+.share-inner{display:flex;flex-direction:column;gap:8px}
+#qrCode{display:block;flex:none;width:170px;height:170px;margin:4px auto 8px}
+.share-button,.settings-done{flex:none;min-height:48px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:border-color .2s ease,background .2s ease}
+.share-button:hover,.share-button:focus-visible{border-color:var(--accent)}
+.share-status{margin:0;min-height:18px;color:var(--muted);font-size:.8rem;text-align:center;overflow-wrap:anywhere}
+.settings-done{margin-top:4px;border-color:var(--accent);background:#c81e1e;color:#fff}
+.settings-done:hover,.settings-done:focus-visible{background:#a9121a}
+:root[data-motion="off"] *,:root[data-motion="off"] *::before,:root[data-motion="off"] *::after{transition:none!important;scroll-behavior:auto!important}
+:root[data-motion="off"] .settings-panel,:root[data-motion="off"] .settings-panel::backdrop,:root[data-motion="off"] .share-box,:root[data-motion="off"] .mobile-menu,:root[data-motion="off"] .language-visual-menu,:root[data-motion="off"] .spotify-player-shell{animation-duration:1ms!important}
+:root[data-motion="off"] .settings-panel::backdrop{animation-duration:1ms!important}
+:root[data-motion="off"] .marquee-track{animation-play-state:paused!important}
+/* ===== PART 5: smooth glide, a soft bounce only on the switches ===== */
+:root{--glide:cubic-bezier(.22,.7,.25,1);--spring:cubic-bezier(.34,1.4,.55,1)}
+.wordmark,.desktop-nav a,.mobile-menu a,.icon-button,.button,.music-card,.music-links a,.social-inner a,.contact-email,.pager-button,.footer-inner a,.setting-row,.share-button,.settings-done,.language-visual-toggle,.language-visual-option,.cover-play{transition-duration:.5s!important;transition-timing-function:var(--glide)!important}
+.desktop-nav a::after,.music-links a::after{transition:transform .5s var(--glide)}
+.button::before{display:none}
+.switch{transition:background .35s var(--glide)}
+.switch::after{transition:transform .45s var(--spring)}
+.setting-row .chev,.language-visual .chev{transition:transform .45s var(--glide)}
+.language-visual-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.burger,.burger::before,.burger::after{transition:top .4s var(--glide),transform .4s var(--glide),background .3s ease}
+@keyframes glide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#musicGrid .spotify-player-shell:not([hidden]){animation:glide .45s var(--glide)}
+/* About photos: one fixed frame, so the arrows never move; photos are shown whole */
+#carouselViewport{display:block;position:relative;width:100%;aspect-ratio:4/5;max-height:70vh;max-height:70svh;overflow:hidden}
+#carouselViewport .carousel-photo{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+.carousel-controls button,.carousel-controls button:hover,.carousel-controls button:focus-visible{transform:none}
+#photoCount{min-width:8ch;text-align:center;font-variant-numeric:tabular-nums}
+/* ===== PART 6: transitions in and out ===== */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:ease}
+/* fixed top edge, so the window does not jump when Share opens */
+.settings-panel{margin-top:max(14px,calc(50dvh - 300px));max-height:calc(100dvh - max(14px,calc(50dvh - 300px)) - 14px)}
+.settings-card{gap:0}
+.settings-card>.setting-row,.settings-done{margin-bottom:12px}
+.settings-done{margin:4px 0 0}
+.share-box,.share-box.is-open{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;animation:none;transition:grid-template-rows .5s var(--glide),opacity .35s ease,visibility 0s .5s}
+.share-box.is-open{grid-template-rows:1fr;visibility:visible;opacity:1;transition:grid-template-rows .5s var(--glide),opacity .5s ease .08s,visibility 0s}
+.share-inner{min-height:0;overflow:hidden}
+.share-status{flex:none;padding-bottom:6px}
+.language-visual-menu,.mobile-menu{opacity:0;translate:0 -8px;transition:opacity .35s ease,translate .45s var(--glide),display .45s allow-discrete}
+.language-visual-menu:not([hidden]),.mobile-menu:not([hidden]){opacity:1;translate:0 0}
+@starting-style{.language-visual-menu:not([hidden]),.mobile-menu:not([hidden]){opacity:0;translate:0 -8px}}
+.share-button.is-copied,.share-button.is-copied:hover,.share-button.is-copied:focus-visible{background:#15803d;border-color:#15803d;color:#fff;animation:copied .45s cubic-bezier(.34,1.4,.55,1)}
+@keyframes copied{from{transform:scale(.96)}to{transform:scale(1)}}
+:root[data-motion="off"] .share-button.is-copied{animation:none}
+/* the button shows the message; this line is read aloud by screen readers */
+.share-status:not(:empty){color:var(--muted)}
+.share-status.is-quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.link-box{position:relative;flex:none;display:flex;border:1px solid var(--line);background:var(--bg)}
+#linkField{flex:1;min-width:0;display:block;line-height:48px;padding:0 14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--text);font-size:.85rem;-webkit-user-select:none;user-select:none}
+.link-box button{flex:none;display:grid;place-items:center;width:52px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.link-box button:hover,.link-box button:focus-visible{color:var(--accent)}
+.link-box svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.link-done{position:absolute;inset:-1px;display:flex;align-items:center;justify-content:center;gap:6px;background:#15803d;color:#fff;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;opacity:0;visibility:hidden;transform:scale(.97);transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.4,.55,1),visibility 0s .3s;pointer-events:none}
+.link-box.is-copied .link-done{opacity:1;visibility:visible;transform:none;transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.4,.55,1),visibility 0s}
+#beats{border-top:1px solid var(--line)}
+.beat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.beat-empty{margin:0;color:var(--muted)}
+.beat-card{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);background:var(--surface);transition:border-color .4s ease}
+.beat-card.is-playing{border-color:var(--accent)}
+.beat-play{flex:none;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:#c81e1e;color:#fff;cursor:pointer}
+.beat-play svg{width:18px;height:18px;fill:currentColor}
+.beat-body{flex:1}
+.beat-body h3{margin:0 0 6px;font:700 1.05rem/1.2 "Space Grotesk",Arial,sans-serif;overflow-wrap:anywhere}
+.beat-tags{display:flex;flex-wrap:wrap;gap:6px;min-height:22px}
+.beat-tags span{padding:2px 8px;border:1px solid var(--line);color:var(--muted);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase}
+.beat-line{display:flex;align-items:center;gap:10px}
+.beat-line input{flex:1;width:100%;height:24px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;--done:0%}
+.beat-line input::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--accent) var(--done),rgba(128,128,128,.35) var(--done))}
+.beat-line input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border-radius:50%;background:var(--accent)}
+.beat-line input::-moz-range-track{height:4px;background:rgba(128,128,128,.35)}
+.beat-line input::-moz-range-progress{height:4px;background:var(--accent)}
+.beat-line input::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--accent)}
+.beat-time{min-width:4ch;color:var(--muted);font-size:.72rem;font-variant-numeric:tabular-nums}
+.share-inner{padding-bottom:12px}
+.link-box:not([hidden]){animation:glide .4s cubic-bezier(.22,.7,.25,1)}
+:root[data-motion="off"] .link-box{animation-duration:1ms!important}
   </style>
   <link rel="expect" href="#pageEnd" blocking="render">
 </head>
@@ -347,6 +448,7 @@ button,input,select,textarea{font:inherit}
     <nav class="desktop-nav" aria-label="Main navigation" data-i18n-aria="mainNavigation">
       <a href="#home" data-i18n="home">Home</a>
       <a href="#discography" data-i18n="discography">Music</a>
+      <a href="#beats" data-i18n="beats">Beats</a>
       <a href="#about" data-i18n="about">About</a>
       <a href="#contact" data-i18n="contact">Contact</a>
     </nav>
@@ -361,19 +463,32 @@ button,input,select,textarea{font:inherit}
           <option value="de">Deutsch</option>
         </select>
       </div>
-      <button class="icon-button" id="themeToggle" type="button" aria-label="Switch theme" aria-pressed="false">
-        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-      </button>
+      <button class="icon-button" id="settingsToggle" type="button" aria-label="Settings" data-i18n-aria="settings" aria-haspopup="dialog" aria-controls="settingsPanel"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
       <button class="icon-button menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span class="burger" aria-hidden="true"></span></button>
     </div>
   </header>
   <nav class="mobile-menu" id="mobileMenu" aria-label="Main navigation" data-i18n-aria="mainNavigation" hidden>
     <a href="#home" data-i18n="home">Home</a>
     <a href="#discography" data-i18n="discography">Music</a>
+    <a href="#beats" data-i18n="beats">Beats</a>
     <a href="#about" data-i18n="about">About</a>
     <a href="#contact" data-i18n="contact">Contact</a>
   </nav>
+  <dialog class="settings-panel" id="settingsPanel" aria-labelledby="settingsHeading">
+    <div class="settings-card">
+      <div class="settings-head"><h2 id="settingsHeading" data-i18n="settings">Settings</h2><button class="icon-button" id="settingsClose" type="button" aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+      <button class="setting-row" id="themeSwitch" type="button"><span class="row-label"><svg class="icon-moon-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="icon-sun-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><span id="themeLabel">Dark mode</span></span><span class="switch" aria-hidden="true"></span></button>
+      <button class="setting-row" id="motionSwitch" type="button" role="switch" aria-checked="true"><span data-i18n="animations">Animations</span><span class="switch" aria-hidden="true"></span></button>
+      <button class="setting-row" id="shareToggle" type="button" aria-expanded="false" aria-controls="shareBox"><span data-i18n="share">Share</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          <div class="share-box" id="shareBox"><div class="share-inner">
+            <svg id="qrCode" viewBox="0 0 33 33" shape-rendering="crispEdges" role="img" aria-label="QR code: itsscrezi.github.io"><rect width="33" height="33" fill="#fff"/><path fill="#000" d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM17 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM25 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM19 11h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM22 12h1v1h-1zM28 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM28 14h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM28 15h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM28 16h1v1h-1zM4 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM24 17h1v1h-1zM27 17h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM4 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM27 20h1v1h-1zM12 21h1v1h-1zM17 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM28 22h1v1h-1zM4 23h1v1h-1zM10 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM27 24h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM12 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM19 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM13 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM19 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM26 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM20 28h1v1h-1zM25 28h1v1h-1zM28 28h1v1h-1z"/></svg>
+            <button class="share-button" id="copyButton" type="button" aria-expanded="false" aria-controls="linkBox" data-i18n="copyLink">Copy link</button><div class="link-box" id="linkBox" hidden><span id="linkField">https://itsscrezi.github.io/</span><button type="button" id="copyLink" aria-label="Copy link" data-i18n-aria="copyLink"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15H4V4h11v1"></path></svg></button><span class="link-done" aria-hidden="true">✓ <span data-i18n="copied">Link copied</span></span></div>
+            <button class="share-button" id="saveQr" type="button" data-i18n="saveQr">Download QR</button>
+            <p class="share-status is-quiet" id="shareStatus" role="status"></p>
+          </div></div>
+      <button class="settings-done" id="settingsDone" type="button" data-i18n="done">Done</button>
+    </div>
+  </dialog>
   <main id="main">
     <section class="hero section-shell" id="home">
       <div class="hero-copy"><h1>CREZI</h1><p data-i18n="tagline">Independent Albanian producer and artist.</p></div>
@@ -388,6 +503,11 @@ button,input,select,textarea{font:inherit}
     <section class="section-shell section-block" id="discography">
       <div class="section-heading"><h2 data-i18n="discography">Music</h2></div>
       <div class="music-grid" id="musicGrid"></div>
+    </section>
+    <section class="section-shell section-block" id="beats">
+      <div class="section-heading"><h2 data-i18n="beats">Beats</h2></div>
+      <div class="beat-grid" id="beatGrid"></div>
+      <p class="beat-empty" id="beatEmpty" data-i18n="noBeats">New beats coming soon.</p>
     </section>
     <section class="about-section section-shell section-block" id="about">
       <div class="about-heading"><h2 data-i18n="about">About</h2><p data-about-story></p></div>
@@ -446,11 +566,11 @@ window.CREZI_CONTENT = {
     de: 'Ich bin CREZI, albanischer Produzent und Künstler, und experimentiere gern mit verschiedenen Sounds und Stilen. Schon früh habe ich angefangen zu produzieren und dabei meinen eigenen Weg gefunden, Musik zu machen. Ich habe mit Künstlern wie AyFlori gearbeitet und bin immer offen für neue Zusammenarbeit und Ideen. Ich entwickle meinen Sound weiter und mache Musik, wann immer ich kann.'
   },
   translations: {
-    en: {home:'Home',discography:'Music',about:'About',contact:'Contact',chooseLanguage:'Choose language',mainNavigation:'Main navigation',tagline:'Independent Albanian producer and artist.',ticker:'INDEPENDENT ALBANIAN MUSIC PRODUCER AND ARTIST',portraitColour:'Show portrait in colour',photoGallery:'CREZI photos',previousPhoto:'Previous photo',nextPhoto:'Next photo',socialMedia:'Social media',instagram:'Instagram',tiktok:'TikTok',youtube:'YouTube',spotify:'Spotify',name:'Name',email:'Email',topic:'Topic',question:'Question',beatRequest:'Beat request',collaboration:'Collaboration',business:'Business enquiry',other:'Other',message:'Message',formNote:'Send your message directly to CREZI.',send:'Send',backTop:'Back to top',sending:'Sending…',sent:'Thanks — your message has been sent.',sendError:'Something went wrong. Please try again or email CREZI directly.',own:'Own release',production:'Production credit',prodBy:'Production by CREZI',released:'Released by CREZI.',listen:'Listen on Spotify',hide:'Hide player',previousPage:'Previous page',nextPage:'Next page',pages:'Pages',page:'Page'},
-    nl: {home:'Home',discography:'Muziek',about:'Over CREZI',contact:'Contact',chooseLanguage:'Kies een taal',mainNavigation:'Hoofdnavigatie',tagline:'Onafhankelijke Albanese producer en artiest.',ticker:'ONAFHANKELIJKE ALBANESE MUZIEKPRODUCENT EN ARTIEST',portraitColour:'Toon de foto in kleur',photoGallery:'Foto’s van CREZI',previousPhoto:'Vorige foto',nextPhoto:'Volgende foto',socialMedia:'Sociale media',instagram:'Instagram',tiktok:'TikTok',youtube:'YouTube',spotify:'Spotify',name:'Naam',email:'E-mailadres',topic:'Onderwerp',question:'Vraag',beatRequest:'Beat aanvragen',collaboration:'Samenwerking',business:'Zakelijke aanvraag',other:'Anders',message:'Bericht',formNote:'Stuur CREZI rechtstreeks een bericht.',send:'Versturen',backTop:'Terug naar boven',sending:'Versturen…',sent:'Bedankt — je bericht is verstuurd.',sendError:'Er ging iets mis. Probeer het opnieuw of mail CREZI rechtstreeks.',own:'Eigen release',production:'Productiecredit',prodBy:'Productie door CREZI',released:'Uitgebracht door CREZI.',listen:'Luister op Spotify',hide:'Speler verbergen',previousPage:'Vorige pagina',nextPage:'Volgende pagina',pages:'Pagina’s',page:'Pagina'},
-    fr: {home:'Accueil',discography:'Musique',about:'À propos',contact:'Contact',chooseLanguage:'Choisir la langue',mainNavigation:'Navigation principale',tagline:'Producteur et artiste albanais indépendant.',ticker:'PRODUCTEUR ET ARTISTE ALBANAIS INDÉPENDANT',portraitColour:'Afficher la photo en couleur',photoGallery:'Photos de CREZI',previousPhoto:'Photo précédente',nextPhoto:'Photo suivante',socialMedia:'Réseaux sociaux',instagram:'Instagram',tiktok:'TikTok',youtube:'YouTube',spotify:'Spotify',name:'Nom',email:'Adresse e-mail',topic:'Sujet',question:'Question',beatRequest:'Demande de beat',collaboration:'Collaboration',business:'Demande professionnelle',other:'Autre',message:'Message',formNote:'Envoyez un message directement à CREZI.',send:'Envoyer',backTop:'Retour en haut',sending:'Envoi…',sent:'Merci — votre message a bien été envoyé.',sendError:'Un problème est survenu. Réessayez ou écrivez directement à CREZI.',own:'Sortie personnelle',production:'Crédit de production',prodBy:'Production par CREZI',released:'Sorti par CREZI.',listen:'Écouter sur Spotify',hide:'Masquer le lecteur',previousPage:'Page précédente',nextPage:'Page suivante',pages:'Pages',page:'Page'},
-    sq: {home:'Kreu',discography:'Muzika',about:'Rreth CREZI',contact:'Kontakt',chooseLanguage:'Zgjidh gjuhën',mainNavigation:'Navigimi kryesor',tagline:'Producent dhe artist i pavarur shqiptar.',ticker:'PRODUCENT DHE ARTIST I PAVARUR SHQIPTAR',portraitColour:'Shfaq foton me ngjyra',photoGallery:'Fotot e CREZI',previousPhoto:'Fotoja e mëparshme',nextPhoto:'Fotoja tjetër',socialMedia:'Rrjetet sociale',instagram:'Instagram',tiktok:'TikTok',youtube:'YouTube',spotify:'Spotify',name:'Emri',email:'Email',topic:'Tema',question:'Pyetje',beatRequest:'Kërkesë për beat',collaboration:'Bashkëpunim',business:'Kërkesë biznesi',other:'Tjetër',message:'Mesazhi',formNote:'Dërgoji CREZI-t një mesazh drejtpërdrejt.',send:'Dërgo',backTop:'Kthehu lart',sending:'Duke dërguar…',sent:'Faleminderit — mesazhi u dërgua.',sendError:'Pati një problem. Provo përsëri ose shkruaji CREZI-t direkt.',own:'Publikim personal',production:'Krediti i produksionit',prodBy:'Produksion nga CREZI',released:'Publikuar nga CREZI.',listen:'Dëgjo në Spotify',hide:'Fshihe luajtësin',previousPage:'Faqja e mëparshme',nextPage:'Faqja tjetër',pages:'Faqet',page:'Faqja'},
-    de: {home:'Start',discography:'Musik',about:'Über CREZI',contact:'Kontakt',chooseLanguage:'Sprache wählen',mainNavigation:'Hauptnavigation',tagline:'Unabhängiger albanischer Produzent und Künstler.',ticker:'UNABHÄNGIGER ALBANISCHER PRODUZENT UND KÜNSTLER',portraitColour:'Porträt in Farbe anzeigen',photoGallery:'Fotos von CREZI',previousPhoto:'Vorheriges Foto',nextPhoto:'Nächstes Foto',socialMedia:'Social Media',instagram:'Instagram',tiktok:'TikTok',youtube:'YouTube',spotify:'Spotify',name:'Name',email:'E-Mail-Adresse',topic:'Betreff',question:'Frage',beatRequest:'Beat-Anfrage',collaboration:'Zusammenarbeit',business:'Geschäftliche Anfrage',other:'Sonstiges',message:'Nachricht',formNote:'Schreib CREZI direkt eine Nachricht.',send:'Senden',backTop:'Nach oben',sending:'Wird gesendet…',sent:'Danke — deine Nachricht wurde gesendet.',sendError:'Etwas ist schiefgelaufen. Versuch es noch einmal oder schreib CREZI direkt.',own:'Eigene Veröffentlichung',production:'Produktions-Credit',prodBy:'Produktion von CREZI',released:'Veröffentlicht von CREZI.',listen:'Auf Spotify anhören',hide:'Player schließen',previousPage:'Vorherige Seite',nextPage:'Nächste Seite',pages:'Seiten',page:'Seite'}
+    en: {copyFailed:'Copying is blocked in this browser.',beats:'Beats',noBeats:'New beats coming soon.',latest:'Latest song',lightMode:'Light mode',done:'Done',close:'Close',settings:'Settings',darkMode:'Dark mode',animations:'Animations',share:'Share',copyLink:'Copy link',saveQr:'Download QR',copied:'Link copied',home:'Home',discography:'Music',about:'About',contact:'Contact',chooseLanguage:'Choose language',mainNavigation:'Main navigation',tagline:'Independent Albanian producer and artist.',ticker:'INDEPENDENT ALBANIAN MUSIC PRODUCER AND ARTIST',portraitColour:'Show portrait in colour',photoGallery:'CREZI photos',previousPhoto:'Previous photo',nextPhoto:'Next photo',socialMedia:'Social media',instagram:'Instagram',tiktok:'TikTok',youtube:'YouTube',spotify:'Spotify',name:'Name',email:'Email',topic:'Topic',question:'Question',beatRequest:'Beat request',collaboration:'Collaboration',business:'Business enquiry',other:'Other',message:'Message',formNote:'Send your message directly to CREZI.',send:'Send',backTop:'Back to top',sending:'Sending…',sent:'Thanks — your message has been sent.',sendError:'Something went wrong. Please try again or email CREZI directly.',own:'Own release',production:'Production credit',prodBy:'Production by CREZI',released:'Released by CREZI.',listen:'Listen on Spotify',hide:'Hide player',previousPage:'Previous page',nextPage:'Next page',pages:'Pages',page:'Page'},
+    nl: {copyFailed:'Kopiëren is geblokkeerd in deze browser.',beats:'Beats',noBeats:'Nieuwe beats komen snel.',latest:'Nieuwste nummer',lightMode:'Lichte modus',done:'Klaar',close:'Sluiten',settings:'Instellingen',darkMode:'Donkere modus',animations:'Animaties',share:'Delen',copyLink:'Link kopiëren',saveQr:'QR downloaden',copied:'Link gekopieerd',home:'Home',discography:'Muziek',about:'Over CREZI',contact:'Contact',chooseLanguage:'Kies een taal',mainNavigation:'Hoofdnavigatie',tagline:'Onafhankelijke Albanese producer en artiest.',ticker:'ONAFHANKELIJKE ALBANESE MUZIEKPRODUCENT EN ARTIEST',portraitColour:'Toon de foto in kleur',photoGallery:'Foto’s van CREZI',previousPhoto:'Vorige foto',nextPhoto:'Volgende foto',socialMedia:'Sociale media',instagram:'Instagram',tiktok:'TikTok',youtube:'YouTube',spotify:'Spotify',name:'Naam',email:'E-mailadres',topic:'Onderwerp',question:'Vraag',beatRequest:'Beat aanvragen',collaboration:'Samenwerking',business:'Zakelijke aanvraag',other:'Anders',message:'Bericht',formNote:'Stuur CREZI rechtstreeks een bericht.',send:'Versturen',backTop:'Terug naar boven',sending:'Versturen…',sent:'Bedankt — je bericht is verstuurd.',sendError:'Er ging iets mis. Probeer het opnieuw of mail CREZI rechtstreeks.',own:'Eigen release',production:'Productiecredit',prodBy:'Productie door CREZI',released:'Uitgebracht door CREZI.',listen:'Luister op Spotify',hide:'Speler verbergen',previousPage:'Vorige pagina',nextPage:'Volgende pagina',pages:'Pagina’s',page:'Pagina'},
+    fr: {copyFailed:'La copie est bloquée dans ce navigateur.',beats:'Beats',noBeats:'De nouveaux beats arrivent bientôt.',latest:'Dernier titre',lightMode:'Mode clair',done:'Terminé',close:'Fermer',settings:'Réglages',darkMode:'Mode sombre',animations:'Animations',share:'Partager',copyLink:'Copier le lien',saveQr:'Télécharger le QR',copied:'Lien copié',home:'Accueil',discography:'Musique',about:'À propos',contact:'Contact',chooseLanguage:'Choisir la langue',mainNavigation:'Navigation principale',tagline:'Producteur et artiste albanais indépendant.',ticker:'PRODUCTEUR ET ARTISTE ALBANAIS INDÉPENDANT',portraitColour:'Afficher la photo en couleur',photoGallery:'Photos de CREZI',previousPhoto:'Photo précédente',nextPhoto:'Photo suivante',socialMedia:'Réseaux sociaux',instagram:'Instagram',tiktok:'TikTok',youtube:'YouTube',spotify:'Spotify',name:'Nom',email:'Adresse e-mail',topic:'Sujet',question:'Question',beatRequest:'Demande de beat',collaboration:'Collaboration',business:'Demande professionnelle',other:'Autre',message:'Message',formNote:'Envoyez un message directement à CREZI.',send:'Envoyer',backTop:'Retour en haut',sending:'Envoi…',sent:'Merci — votre message a bien été envoyé.',sendError:'Un problème est survenu. Réessayez ou écrivez directement à CREZI.',own:'Sortie personnelle',production:'Crédit de production',prodBy:'Production par CREZI',released:'Sorti par CREZI.',listen:'Écouter sur Spotify',hide:'Masquer le lecteur',previousPage:'Page précédente',nextPage:'Page suivante',pages:'Pages',page:'Page'},
+    sq: {copyFailed:'Kopjimi është i bllokuar në këtë shfletues.',beats:'Beats',noBeats:'Beats të reja së shpejti.',latest:'Kënga më e re',lightMode:'Modaliteti i ndritshëm',done:'U krye',close:'Mbyll',settings:'Cilësimet',darkMode:'Modaliteti i errët',animations:'Animacionet',share:'Shpërndaj',copyLink:'Kopjo linkun',saveQr:'Shkarko QR',copied:'Linku u kopjua',home:'Kreu',discography:'Muzika',about:'Rreth CREZI',contact:'Kontakt',chooseLanguage:'Zgjidh gjuhën',mainNavigation:'Navigimi kryesor',tagline:'Producent dhe artist i pavarur shqiptar.',ticker:'PRODUCENT DHE ARTIST I PAVARUR SHQIPTAR',portraitColour:'Shfaq foton me ngjyra',photoGallery:'Fotot e CREZI',previousPhoto:'Fotoja e mëparshme',nextPhoto:'Fotoja tjetër',socialMedia:'Rrjetet sociale',instagram:'Instagram',tiktok:'TikTok',youtube:'YouTube',spotify:'Spotify',name:'Emri',email:'Email',topic:'Tema',question:'Pyetje',beatRequest:'Kërkesë për beat',collaboration:'Bashkëpunim',business:'Kërkesë biznesi',other:'Tjetër',message:'Mesazhi',formNote:'Dërgoji CREZI-t një mesazh drejtpërdrejt.',send:'Dërgo',backTop:'Kthehu lart',sending:'Duke dërguar…',sent:'Faleminderit — mesazhi u dërgua.',sendError:'Pati një problem. Provo përsëri ose shkruaji CREZI-t direkt.',own:'Publikim personal',production:'Krediti i produksionit',prodBy:'Produksion nga CREZI',released:'Publikuar nga CREZI.',listen:'Dëgjo në Spotify',hide:'Fshihe luajtësin',previousPage:'Faqja e mëparshme',nextPage:'Faqja tjetër',pages:'Faqet',page:'Faqja'},
+    de: {copyFailed:'Kopieren ist in diesem Browser blockiert.',beats:'Beats',noBeats:'Neue Beats kommen bald.',latest:'Neuester Song',lightMode:'Hellmodus',done:'Fertig',close:'Schließen',settings:'Einstellungen',darkMode:'Dunkelmodus',animations:'Animationen',share:'Teilen',copyLink:'Link kopieren',saveQr:'QR herunterladen',copied:'Link kopiert',home:'Start',discography:'Musik',about:'Über CREZI',contact:'Kontakt',chooseLanguage:'Sprache wählen',mainNavigation:'Hauptnavigation',tagline:'Unabhängiger albanischer Produzent und Künstler.',ticker:'UNABHÄNGIGER ALBANISCHER PRODUZENT UND KÜNSTLER',portraitColour:'Porträt in Farbe anzeigen',photoGallery:'Fotos von CREZI',previousPhoto:'Vorheriges Foto',nextPhoto:'Nächstes Foto',socialMedia:'Social Media',instagram:'Instagram',tiktok:'TikTok',youtube:'YouTube',spotify:'Spotify',name:'Name',email:'E-Mail-Adresse',topic:'Betreff',question:'Frage',beatRequest:'Beat-Anfrage',collaboration:'Zusammenarbeit',business:'Geschäftliche Anfrage',other:'Sonstiges',message:'Nachricht',formNote:'Schreib CREZI direkt eine Nachricht.',send:'Senden',backTop:'Nach oben',sending:'Wird gesendet…',sent:'Danke — deine Nachricht wurde gesendet.',sendError:'Etwas ist schiefgelaufen. Versuch es noch einmal oder schreib CREZI direkt.',own:'Eigene Veröffentlichung',production:'Produktions-Credit',prodBy:'Produktion von CREZI',released:'Veröffentlicht von CREZI.',listen:'Auf Spotify anhören',hide:'Player schließen',previousPage:'Vorherige Seite',nextPage:'Nächste Seite',pages:'Seiten',page:'Seite'}
   },
   portrait: 'assets/photos/portrait.webp',
   aboutPhotos: [
@@ -461,7 +581,7 @@ window.CREZI_CONTENT = {
   /* Song covers: leave cover '' to fetch it automatically from Spotify / Apple.
      Or put an image in assets/covers/ and set e.g. cover: 'assets/covers/a-e-din.jpg' (this always wins). */
   music: [
-    {title:'A E DIN',artist:'CREZI',role:'Own release',spotify:'https://open.spotify.com/track/72GipCAxudNTFmI6Xl0CUi',youtube:'https://www.youtube.com/@itsscrezi',cover:'assets/photos/cover-a-e-din.webp'},
+    {title:'A E DIN',latest:true,artist:'CREZI',role:'Own release',spotify:'https://open.spotify.com/track/72GipCAxudNTFmI6Xl0CUi',youtube:'https://www.youtube.com/@itsscrezi',cover:'assets/photos/cover-a-e-din.webp'},
     {title:'PIANO!',artist:'AyFlori',role:'Production credit',spotify:'https://open.spotify.com/track/4PqTVcr15EeWhJThgXP8pj',youtube:'',cover:'assets/photos/cover-piano.webp'}
   ],
   socials: {
@@ -692,7 +812,7 @@ function renderMusic() {
     info.className = 'music-card-info';
     const copy = document.createElement('div');
     copy.className = 'music-copy';
-    copy.innerHTML = `<p class="eyebrow">${escapeHTML(production ? t('production') : t('own'))}</p><h3>${escapeHTML(track.title || '')}</h3><p class="track-artist">${escapeHTML(track.artist || 'CREZI')}</p><p class="track-description">${escapeHTML(production ? `${t('prodBy')} · ${track.artist || ''}` : t('released'))}</p>`;
+    copy.innerHTML = `<p class="eyebrow">${escapeHTML(track.latest ? t('latest') : production ? t('production') : t('own'))}</p><h3>${escapeHTML(track.title || '')}</h3><p class="track-artist">${escapeHTML(track.artist || 'CREZI')}</p><p class="track-description">${escapeHTML(production ? `${t('prodBy')} · ${track.artist || ''}` : t('released'))}</p>`;
     const links = document.createElement('div');
     links.className = 'music-links';
     [['Spotify', track.spotify], ['YouTube', track.youtube]].forEach(([label, href]) => {
@@ -842,17 +962,98 @@ function applyLanguage(next) {
   updateTheme();
 }
 
-/* ---------- Theme (icons are SVG in index.html; CSS shows the right one) ---------- */
-const themeToggle = $('#themeToggle');
-document.documentElement.dataset.theme = safeGet('crezi-theme', 'dark');
+/* ---------- Settings: theme, animations, share ---------- */
+const root = document.documentElement;
+const SITE_URL = 'https://itsscrezi.github.io/';
+const settingsButton = $('#settingsToggle'), panel = $('#settingsPanel'), themeSwitch = $('#themeSwitch'), motionSwitch = $('#motionSwitch');
+root.dataset.theme = safeGet('crezi-theme', 'dark');
+root.dataset.motion = safeGet('crezi-motion', matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on');
 function updateTheme() {
-  const dark = document.documentElement.dataset.theme === 'dark';
-  if (themeToggle) themeToggle.setAttribute('aria-pressed', String(!dark));
+  const dark = root.dataset.theme === 'dark';
+  if (themeSwitch) themeSwitch.dataset.on = String(dark);
+  $('#themeLabel').textContent = t(dark ? 'darkMode' : 'lightMode');
+  motionSwitch?.setAttribute('aria-checked', String(root.dataset.motion === 'on'));
 }
-themeToggle?.addEventListener('click', () => {
-  document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  safeSet('crezi-theme', document.documentElement.dataset.theme);
+themeSwitch?.addEventListener('click', () => {
+  const swap = () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    safeSet('crezi-theme', root.dataset.theme);
+    updateTheme();
+  };
+  // Soft cross-fade between light and dark where the browser supports it.
+  if (document.startViewTransition && root.dataset.motion === 'on') document.startViewTransition(swap);
+  else swap();
+});
+motionSwitch?.addEventListener('click', () => {
+  root.dataset.motion = root.dataset.motion === 'on' ? 'off' : 'on';
+  safeSet('crezi-motion', root.dataset.motion);
   updateTheme();
+});
+settingsButton.addEventListener('click', () => { setMenu(false); panel.showModal(); });
+$('#settingsClose').addEventListener('click', () => panel.close());
+$('#settingsDone').addEventListener('click', () => panel.close());
+panel.addEventListener('click', (event) => { if (event.target === panel) panel.close(); });
+$('#shareToggle').addEventListener('click', (event) => {
+  const open = $('#shareBox').classList.toggle('is-open');
+  event.currentTarget.setAttribute('aria-expanded', String(open));
+  if (!open) showLinkBox(false);
+});
+let copyTimer;
+// Older and in-app browsers (Instagram, TikTok) can block the modern clipboard, so there is a second way.
+function copyFallback(text) {
+  const area = document.createElement('textarea');
+  area.value = text; area.readOnly = true;
+  area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  panel.appendChild(area);
+  area.focus(); area.select(); area.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  area.remove();
+  return ok;
+}
+function resetCopy() {
+  clearTimeout(copyTimer);
+  $('#linkBox').classList.remove('is-copied');
+  $('#shareStatus').textContent = '';
+  $('#shareStatus').classList.add('is-quiet');
+}
+function showLinkBox(open) {
+  resetCopy();
+  $('#linkBox').hidden = !open;
+  $('#copyButton').setAttribute('aria-expanded', String(open));
+}
+async function copyLink(button) {
+  resetCopy();
+  let ok = false;
+  try { await navigator.clipboard.writeText(SITE_URL); ok = true; } catch { ok = copyFallback(SITE_URL); button.focus(); }
+  const status = $('#shareStatus');
+  status.textContent = ok ? t('copied') : t('copyFailed');
+  status.classList.toggle('is-quiet', ok);
+  if (!ok) return;
+  $('#linkBox').classList.add('is-copied');
+  copyTimer = setTimeout(resetCopy, 1800);
+}
+$('#copyButton').addEventListener('click', (event) => {
+  const open = $('#linkBox').hidden;
+  showLinkBox(open);
+  if (open) copyLink(event.currentTarget);
+});
+$('#copyLink').addEventListener('click', (event) => copyLink(event.currentTarget));
+// Closing the settings window puts Share and the link box back to closed.
+panel.addEventListener('close', () => {
+  showLinkBox(false);
+  $('#shareBox').classList.remove('is-open');
+  $('#shareToggle').setAttribute('aria-expanded', 'false');
+});
+$('#saveQr').addEventListener('click', () => {
+  const svg = $('#qrCode'), size = svg.viewBox.baseVal.width, scale = 30;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.scale(scale, scale); ctx.fillStyle = '#000'; ctx.fill(new Path2D(svg.querySelector('path').getAttribute('d')));
+  const link = document.createElement('a');
+  link.download = 'crezi-qr.png'; link.href = canvas.toDataURL('image/png'); link.click();
 });
 
 /* ---------- Mobile menu: no text labels, the button is drawn with CSS and becomes an X ---------- */
@@ -893,6 +1094,103 @@ $('#contactForm')?.addEventListener('submit', async (event) => {
   } catch { status.textContent = t('sendError'); }
   finally { button.disabled = false; }
 });
+
+/* ---------- Beats: every audio file in the "beats" folder of the repo shows up by itself ---------- */
+const BEATS_API = 'https://api.github.com/repos/itsscrezi/itsscrezi.github.io/contents/beats';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg>';
+const GENRES = [['boom bap','Boom bap'],['lofi','Lo-fi'],['lo-fi','Lo-fi'],['drill','Drill'],['trap','Trap'],['afro','Afrobeats'],['reggaeton','Reggaeton'],['house','House'],['r&b','R&B'],['rnb','R&B'],['pop','Pop'],['hip hop','Hip-hop'],['hiphop','Hip-hop']];
+const clock = (s) => Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
+
+function readName(file) {
+  let name = file.replace(/\.[^.]+$/, '').replace(/_/g, ' ');
+  const bpm = Number(name.match(/(\d{2,3})\s*bpm/i)?.[1]) || 0;
+  name = name.replace(/\d{2,3}\s*bpm/i, '');
+  const genre = GENRES.find(([key]) => new RegExp(`(^|[^a-z])${key}([^a-z]|$)`, 'i').test(name.split(' - ').slice(1).join(' ')));
+  if (genre) name = name.split(' - ')[0];
+  return { title: name.replace(/[\s-]+$/, '').trim() || 'Beat', genre: genre ? genre[1] : '', bpm };
+}
+
+// Tempo from the audio itself: find the beat spacing that repeats most often.
+async function detectBpm(url) {
+  const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const buffer = await new Ctx(1, 1, 44100).decodeAudioData(await (await fetch(url)).arrayBuffer());
+  const data = buffer.getChannelData(0), hop = Math.round(buffer.sampleRate / 200);
+  const frames = Math.min(Math.floor(data.length / hop), 200 * 60);
+  const onset = new Float32Array(frames);
+  let last = 0;
+  for (let i = 0; i < frames; i++) {
+    let sum = 0;
+    for (let j = i * hop; j < (i + 1) * hop; j++) sum += data[j] * data[j];
+    const level = Math.sqrt(sum / hop);
+    onset[i] = Math.max(0, level - last); last = level;
+  }
+  let best = 0, bpm = 0;
+  for (let test = 75; test <= 170; test++) {
+    const lag = 12000 / test;
+    let score = 0;
+    for (let k = 1; k <= 4; k++) {
+      const step = lag * k, low = Math.floor(step), part = step - low;
+      for (let i = low + 1; i < frames; i++) score += onset[i] * (onset[i - low] * (1 - part) + onset[i - low - 1] * part) / (frames - low);
+    }
+    if (score > best) { best = score; bpm = test; }
+  }
+  return bpm;
+}
+// A genre cannot be heard reliably from code, so this is a rough guess from the tempo (shown with ≈).
+const guessGenre = (bpm) => bpm < 100 ? 'Hip-hop' : bpm < 116 ? 'Afrobeats' : bpm < 130 ? 'House' : 'Trap';
+
+let playing = null;
+function beatCard(file) {
+  const info = readName(file);
+  const url = 'beats/' + encodeURIComponent(file);
+  const card = document.createElement('article');
+  card.className = 'beat-card';
+  card.innerHTML = `<button type="button" class="beat-play">${ICON_PLAY}</button><div class="beat-body"><h3>${escapeHTML(info.title)}</h3><div class="beat-tags"></div><div class="beat-line"><input type="range" min="0" max="1000" value="0"><span class="beat-time">0:00</span></div></div>`;
+  const button = card.querySelector('button'), line = card.querySelector('input'), time = card.querySelector('.beat-time'), tags = card.querySelector('.beat-tags');
+  const audio = new Audio();
+  audio.preload = 'none';
+  button.setAttribute('aria-label', `Play ${info.title}`);
+  line.setAttribute('aria-label', `Timeline ${info.title}`);
+  const showTags = () => {
+    const list = [info.genre || (info.bpm ? '≈ ' + guessGenre(info.bpm) : ''), info.bpm ? info.bpm + ' BPM' : ''].filter(Boolean);
+    tags.replaceChildren(...list.map((text) => { const s = document.createElement('span'); s.textContent = text; return s; }));
+  };
+  const key = 'crezi-bpm-' + file;
+  info.bpm = info.bpm || Number(safeGet(key, 0));
+  showTags();
+  const state = () => { const on = !audio.paused; button.innerHTML = on ? ICON_PAUSE : ICON_PLAY; button.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${info.title}`); card.classList.toggle('is-playing', on); };
+  const paint = () => { const part = audio.duration ? audio.currentTime / audio.duration : 0; line.value = Math.round(part * 1000); line.style.setProperty('--done', part * 100 + '%'); time.textContent = clock(audio.currentTime || audio.duration); };
+  button.addEventListener('click', () => {
+    if (!audio.src) audio.src = url;
+    if (!audio.paused) { audio.pause(); return; }
+    if (playing && playing !== audio) playing.pause();
+    playing = audio;
+    audio.play().catch(() => {});
+    if (!info.bpm) detectBpm(url).then((bpm) => { if (bpm) { info.bpm = bpm; safeSet(key, bpm); showTags(); } }).catch(() => {});
+  });
+  line.addEventListener('input', () => { if (audio.duration) audio.currentTime = line.value / 1000 * audio.duration; });
+  ['play', 'pause'].forEach((name) => audio.addEventListener(name, state));
+  ['timeupdate', 'loadedmetadata'].forEach((name) => audio.addEventListener(name, paint));
+  return card;
+}
+
+async function loadBeats() {
+  let list = await fetchJSON(BEATS_API);
+  if (Array.isArray(list)) {
+    list = list.map((item) => item.name).filter((name) => /\.(mp3|m4a|wav|ogg)$/i.test(name));
+    safeSet('crezi-beats', JSON.stringify(list));
+  } else {
+    try { list = JSON.parse(safeGet('crezi-beats', '[]')); } catch { list = []; }
+  }
+  if (!list.length) return;
+  $('#beatGrid').replaceChildren(...list.map(beatCard));
+  $('#beatEmpty').hidden = true;
+}
+// Only asks for the list when a visitor gets close, so the first load stays light.
+if ('IntersectionObserver' in window) {
+  const watcher = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { watcher.disconnect(); loadBeats(); } }, { rootMargin: '500px' });
+  watcher.observe($('#beats'));
+} else loadBeats();
 
 /* ---------- Start ---------- */
 installLanguagePicker();
