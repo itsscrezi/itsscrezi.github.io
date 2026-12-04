@@ -1,0 +1,22 @@
+name: Beats index
+on:
+  push:
+    paths: ['beats/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build beats/index.json
+        run: |
+          cd beats
+          for f in *; do case "${f,,}" in *.mp3|*.m4a|*.wav|*.ogg)
+            printf '%s\t%s\t%s\n' "$f" "$(git hash-object "$f")" "$(stat -c %s "$f")";; esac
+          done | jq -R -s -c 'split("\n")[:-1] | map(split("\t") | {name:.[0], sha:.[1], size:(.[2]|tonumber)})' > index.json
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add index.json
+          git diff --cached --quiet || (git commit -m "Update beats index" && git push)
