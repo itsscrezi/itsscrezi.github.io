@@ -1303,20 +1303,23 @@ function pollContactResult(token, values, attempt = 0) {
   const callbackName = 'creziContactPoll_' + token + '_' + attempt;
   const script = document.createElement('script');
   let settled = false;
+  let requestTimeout = null;
 
   const retry = () => {
     if (settled) return;
     settled = true;
+    clearTimeout(requestTimeout);
     delete window[callbackName];
     script.remove();
     if (pendingContactToken === token) {
-      setTimeout(() => pollContactResult(token, values, attempt + 1), 1100);
+      setTimeout(() => pollContactResult(token, values, attempt + 1), 900);
     }
   };
 
   window[callbackName] = (response) => {
     if (settled) return;
     settled = true;
+    clearTimeout(requestTimeout);
     delete window[callbackName];
     script.remove();
 
@@ -1324,10 +1327,12 @@ function pollContactResult(token, values, attempt = 0) {
     if (response && response.ready && response.result) {
       finishContact(response.result, values);
     } else {
-      setTimeout(() => pollContactResult(token, values, attempt + 1), 1100);
+      setTimeout(() => pollContactResult(token, values, attempt + 1), 900);
     }
   };
 
+  // A stalled JSONP request must not stop the next poll.
+  requestTimeout = setTimeout(retry, 6000);
   script.onerror = retry;
   script.src = CREZI_EMAIL_ENDPOINT +
     '?action=poll&token=' + encodeURIComponent(token) +
@@ -1376,10 +1381,13 @@ $('#contactForm')?.addEventListener('submit', (event) => {
     pendingContactToken = null;
     button.disabled = false;
     showContactUnconfirmed(status);
-  }, 65000);
+  }, 45000);
 
-  // Send with fetch and read the answer straight from the POST (1-3 seconds).
-  // If that answer can't be read, fall back to polling for the result.
+  // Start polling immediately while the POST is being processed.
+  // This avoids waiting for a cross-origin fetch response before checking the result.
+  pollContactResult(token, values);
+
+  // The direct POST response is also accepted if the browser can read it.
   fetch(CREZI_EMAIL_ENDPOINT, {
     method: 'POST',
     body: new URLSearchParams({
@@ -1394,7 +1402,7 @@ $('#contactForm')?.addEventListener('submit', (event) => {
     .then((r) => r.json())
     .then((res) => finishContact({ token, ok: !!res.ok, error: res.error }, values))
     .catch(() => {
-      if (pendingContactToken === token) pollContactResult(token, values);
+      // Polling is already running; a fetch/CORS failure is not proof of send failure.
     });
 });
 
