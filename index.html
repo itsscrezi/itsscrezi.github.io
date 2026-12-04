@@ -503,13 +503,6 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
 /* windows and pop-ups: one gentle, soft bounce */
 @keyframes soft-pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 .settings-panel[open]{animation:soft-pop .45s cubic-bezier(.34,1.3,.55,1)}
-.filter-toggle{display:inline-flex;align-items:center;gap:12px;min-height:46px;margin-bottom:16px;padding:0 18px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
-.filter-toggle:hover,.filter-toggle:focus-visible{border-color:var(--accent)}
-.filter-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-#filterName{color:var(--accent)}
-.filter-list{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
-.filter-option[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
-.filter-option[aria-pressed="true"]::after{content:"✓";color:var(--accent)}
 .mail-instead{color:var(--accent);text-decoration:underline}
 /* error screen, with a small animation */
 .oops{padding:0;text-align:left}
@@ -556,16 +549,6 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
 .mobile-menu a:hover,.mobile-menu a:focus-visible{transform:none;padding-left:8px;color:var(--accent)}
 @media (max-width:620px){.wordmark{font-size:1.85rem}.icon-button{width:40px;height:40px}.language-visual-toggle{min-height:40px}}
 @media (max-width:360px){.wordmark{font-size:1.45rem}.icon-button{width:36px;height:36px}.header-actions{gap:6px}}
-.filter-empty{margin:0 0 12px;color:var(--muted);font-size:.88rem}
-/* ===== PART 7: phone fixes + new filters ===== */
-/* filters: Genre, BPM, New */
-.filter-group{margin:0 0 6px}
-.filter-group h3{margin:0 0 10px;color:var(--muted);font-size:.7rem;font-weight:400;letter-spacing:.16em;text-transform:uppercase}
-.filter-chips{display:flex;flex-wrap:wrap;gap:8px}
-.filter-chip{min-height:44px;padding:0 16px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:border-color .3s ease,background .3s ease}
-.filter-chip:hover,.filter-chip:focus-visible{border-color:var(--accent);outline:none}
-.filter-chip[aria-pressed="true"]{background:#c81e1e;border-color:#c81e1e;color:#fff}
-.beat-empty{grid-column:1/-1}
 .beat-tags span{white-space:nowrap}
 
 /* phones and small tablets: same arrangement as the computer, everything fits */
@@ -587,11 +570,6 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
 .beat-play{align-self:center}
 .language-visual-toggle .chev{display:none}
 }
-/* analysing indicator on beat cards */
-.beat-tags .tag-busy{display:inline-flex;align-items:center;gap:8px;color:var(--text)}
-.beat-tags .tag-busy::before{content:"";width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-:root[data-motion="off"] .tag-busy::before{animation:none}
   </style>
   <link rel="expect" href="#pageEnd" blocking="render">
 </head>
@@ -646,13 +624,7 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
   </dialog>
   <dialog class="oops" id="oops" aria-labelledby="oopsTitle"><div class="oops-head"><span class="wordmark">CREZI<span>.</span></span><span>404</span></div><div class="oops-main"><strong>404</strong><h2 id="oopsTitle"></h2><p id="oopsText"></p><button class="button" id="oopsButton" type="button" data-i18n="retry">Try again</button></div><div class="oops-head oops-foot"><span>© CREZI</span><a href="mailto:itsscrezi@gmail.com">itsscrezi@gmail.com</a></div></dialog>
   <div class="toast" id="toast" role="status"></div>
-  <dialog class="settings-panel" id="filterPanel" aria-labelledby="filterHeading"><div class="settings-card">
-    <div class="settings-head"><h2 id="filterHeading" data-i18n="filter">Filter</h2><button class="icon-button" id="filterClose" type="button" aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
-    <div class="filter-list" id="filterList"></div>
-    <p class="filter-empty" id="filterEmpty" data-i18n="noGenres" hidden></p>
-    <button class="settings-done" id="filterDone" type="button" data-i18n="done">Done</button>
-  </div></dialog>
-  <main id="main">
+<main id="main">
     <section class="hero section-shell" id="home">
       <div class="hero-copy"><h1>CREZI</h1><p data-i18n="tagline">Independent Albanian producer and artist.</p></div>
       <button class="hero-portrait image-colour-toggle" type="button" aria-label="Show portrait in colour" data-i18n-aria="portraitColour" aria-pressed="false"><img src="assets/photos/portrait.webp" alt="CREZI portrait" width="247" height="319" fetchpriority="high" decoding="async"></button>
@@ -670,8 +642,7 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
     <section class="section-shell section-block" id="beats">
       <div class="section-heading"><h2 data-i18n="beats">Beats</h2></div>
       <p class="beat-intro" data-i18n="previewNote">All beats here are 30-second previews.</p>
-      <button class="filter-toggle" id="filterToggle" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg><span data-i18n="filter">Filter</span><span id="filterName"></span></button>
-      <div class="beat-grid" id="beatGrid"></div>
+<div class="beat-grid" id="beatGrid"></div>
       <div class="carousel-controls" id="beatPager" hidden>
         <button type="button" id="beatPrevious" aria-label="Previous page" data-i18n-aria="previousPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
         <span id="beatCount" aria-live="polite">01 / 01</span>
@@ -760,23 +731,9 @@ window.CREZI_CONTENT = {
     youtube:'https://www.youtube.com/@itsscrezi',
     spotify:'https://open.spotify.com/artist/3qm3DDhWwc61SOjXkeu8eL'
   },
-  formProvider:'https://formsubmit.co/ajax/itsscrezi@gmail.com',
-  // Fill these three in (see the setup steps) to send with your own email design. Empty = old formsubmit way.
-  emailjs:{serviceId:'',templateId:'',publicKey:''},
-  // Your own genre / BPM for a beat, by file name without .mp3. This always wins over the guess. Example:
-  // beatInfo:{ '01':{genre:'Trap', bpm:140}, '02':{genre:'Boom bap'} }
-  beatInfo:{}
+  // EmailJS IDs are added after the account and template are created.
+  emailjs:{serviceId:'',templateId:'',publicKey:''}
 };
-(function () {
-  var add = {
-    en: { analysing: 'Analysing…', genre: 'Genre', genreUnknown: 'Genre not set', newOnly: 'Only new', approx: '≈', noMatch: 'No beats match this filter.', noGenres: 'Filters appear once beats have a genre, a BPM or the New tag.' },
-    nl: { analysing: 'Analyseren…', genre: 'Genre', genreUnknown: 'Genre niet ingesteld', newOnly: 'Alleen nieuw', approx: '≈', noMatch: 'Geen beats gevonden met dit filter.', noGenres: 'Filters verschijnen zodra beats een genre, BPM of de tag Nieuw hebben.' },
-    fr: { analysing: 'Analyse…', genre: 'Genre', genreUnknown: 'Genre non défini', newOnly: 'Seulement les nouveaux', approx: '≈', noMatch: 'Aucun beat ne correspond à ce filtre.', noGenres: 'Les filtres apparaissent dès que les beats ont un genre, un BPM ou le tag Nouveau.' },
-    sq: { analysing: 'Duke analizuar…', genre: 'Zhanri', genreUnknown: 'Zhanri nuk është caktuar', newOnly: 'Vetëm të rejat', approx: '≈', noMatch: 'Asnjë beat nuk përputhet me këtë filtër.', noGenres: 'Filtrat shfaqen sapo beats të kenë zhanër, BPM ose etiketën E re.' },
-    de: { analysing: 'Analysiere…', genre: 'Genre', genreUnknown: 'Genre nicht festgelegt', newOnly: 'Nur neue', approx: '≈', noMatch: 'Kein Beat passt zu diesem Filter.', noGenres: 'Filter erscheinen, sobald Beats ein Genre, einen BPM-Wert oder das Label Neu haben.' }
-  };
-  Object.keys(add).forEach(function (k) { Object.assign(window.CREZI_CONTENT.translations[k], add[k]); });
-})();
   </script>
   <script>
 /* CREZI site script. One file for all behaviour:
@@ -1280,47 +1237,27 @@ $('#contactForm')?.addEventListener('submit', async (event) => {
     }
 
     const ej = content.emailjs || {};
-    if (ej.serviceId && ej.templateId && ej.publicKey) {
-      const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          service_id: ej.serviceId,
-          template_id: ej.templateId,
-          user_id: ej.publicKey,
-          template_params: {
-            name: values.name,
-            email: values.email,
-            topic: values.topic,
-            message: values.message,
-            time: new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
-          }
-        })
-      });
-      if (!response.ok) throw new Error('Email service rejected the message.');
-    } else {
-      // FormSubmit's AJAX endpoint expects JSON. It can return HTTP 200 even
-      // when it refuses a submission, so check its explicit success field.
-      const endpoint = content.formProvider || 'https://formsubmit.co/ajax/itsscrezi@gmail.com';
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          ...values,
-          _subject: `${values.topic} from ${values.name} | CREZI`,
-          _replyto: values.email,
-          _template: 'box',
-          _captcha: 'false',
-          _url: window.location.href
-        }),
-        signal: controller.signal
-      });
-      const result = await response.json().catch(() => null);
-      if (!response.ok || !result || String(result.success).toLowerCase() !== 'true') {
-        throw new Error(result?.message || 'Email service did not confirm delivery.');
-      }
+    if (!ej.serviceId || !ej.templateId || !ej.publicKey) {
+      throw new Error('Email setup is not finished yet.');
     }
+    const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        service_id: ej.serviceId,
+        template_id: ej.templateId,
+        user_id: ej.publicKey,
+        template_params: {
+          name: values.name,
+          email: values.email,
+          topic: values.topic,
+          message: values.message,
+          time: new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+        }
+      })
+    });
+    if (!response.ok) throw new Error('EmailJS could not send the message. Check the service and template settings.')
 
     status.textContent = '✓ ' + t('sent');
     status.classList.add('is-sent');
@@ -1348,279 +1285,47 @@ const BEATS_API = 'https://api.github.com/repos/itsscrezi/itsscrezi.github.io/co
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg>';
 const clock = (s) => Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
 
-/* Genre: explicit filename / ID3 tag / manual beatInfo only.
-   BPM: explicit filename / ID3 tag / manual beatInfo, then a confidence-gated audio estimate. */
-const GENRES = [['boom bap','Boom bap'],['uk drill','UK drill'],['jersey club','Jersey Club'],['afro-pop','Afro-pop'],['afropop','Afro-pop'],['afro house','Afro-house'],['afro-house','Afro-house'],['hip hop','Hip-hop'],['hip-hop','Hip-hop'],['hiphop','Hip-hop'],['lo-fi','Lo-fi'],['lofi','Lo-fi'],['shatta','Shatta'],['dancehall','Dancehall'],['drill','Drill'],['trap','Trap'],['afrobeats','Afrobeats'],['afrobeat','Afrobeats'],['afro','Afrobeats'],['reggaeton','Reggaeton'],['amapiano','Amapiano'],['phonk','Phonk'],['house','House'],['r&b','R&B'],['rnb','R&B'],['rap','Rap'],['pop','Pop'],['soul','Soul']];
-const ID3_GENRES = {2:'Country',3:'Dance',5:'Funk',7:'Hip-hop',8:'Jazz',13:'Pop',14:'R&B',15:'Rap',17:'Rock',18:'Techno',52:'Electronic',86:'Latin'};
-const hasWord = (text, word) => new RegExp('(^|[^a-z0-9])' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z0-9])', 'i').test(text);
-function canonGenre(text) {
-  const s = String(text || '').toLowerCase().replace(/_/g, ' ');
-  const hit = GENRES.find(([key]) => hasWord(s, key));
-  return hit ? hit[1] : '';
-}
-function readName(file) {
-  let name = file.replace(/\.[^.]+$/, '').replace(/_/g, ' ').trim();
-  const isNew = /(^|[\s-])new(?=$|[\s-])\s*$/i.test(name);
-  if (isNew) name = name.replace(/[\s-]*new$/i, '');
-  let bpm = 0;
-  const m = name.match(/(\d{2,3})(?:\.\d+)?\s*bpm/i) || name.match(/bpm\s*[-:]?\s*(\d{2,3})/i);
-  if (m) { const n = Number(m[1]); if (n >= 40 && n <= 300) bpm = n; name = name.replace(m[0], ''); }
-  const parts = name.split(/\s+-\s+|\s*[|(\[]\s*/).map((s) => s.replace(/[)\]]/g, '').trim()).filter(Boolean);
-  const genre = canonGenre(parts.slice(1).join(' '));
-  const title = (genre ? (parts[0] || name) : name).replace(/[\s\-|(\[]+$/, '').replace(/\s{2,}/g, ' ').trim();
-  return { title: title || 'Beat', genre, bpm, isNew };
-}
-function detectTempo(x, sr) {
-  // Use transient/onset energy across the spectrum, not only sub-bass.
-  // This is substantially less likely to mistake an 808 note or hi-hat
-  // subdivision for the beat. Return 0 when the rhythm is not clear enough.
-  const hop = 256, win = 1024;
-  const frames = Math.min(Math.floor((x.length - win) / hop), Math.floor(sr * 45 / hop));
-  if (frames < 300) return 0;
-
-  const lowK = 1 - Math.exp(-2 * Math.PI * 180 / sr);
-  const midK = 1 - Math.exp(-2 * Math.PI * 1800 / sr);
-  let low = 0, mid = 0;
-  const energy = new Float32Array(frames);
-  for (let f = 0; f < frames; f++) {
-    const offset = f * hop;
-    let lowEnergy = 0, midEnergy = 0, highEnergy = 0;
-    for (let j = 0; j < win; j++) {
-      const v = x[offset + j];
-      low += lowK * (v - low);
-      mid += midK * (v - mid);
-      const lo = low, mi = mid - low, hi = v - mid;
-      lowEnergy += lo * lo;
-      midEnergy += mi * mi;
-      highEnergy += hi * hi;
-    }
-    energy[f] = Math.log1p(100 * (
-      0.55 * Math.sqrt(lowEnergy / win) +
-      0.35 * Math.sqrt(midEnergy / win) +
-      0.10 * Math.sqrt(highEnergy / win)
-    ));
-  }
-
-  // Positive spectral-energy change acts as a lightweight onset envelope.
-  const onset = new Float32Array(frames);
-  let mean = 0;
-  for (let i = 1; i < frames; i++) {
-    onset[i] = Math.max(0, energy[i] - energy[i - 1]);
-    mean += onset[i];
-  }
-  mean /= frames;
-  let variance = 0;
-  for (let i = 0; i < frames; i++) {
-    onset[i] -= mean;
-    variance += onset[i] * onset[i];
-  }
-  if (variance < 1e-7) return 0;
-
-  const fps = sr / hop;
-  const minLag = Math.floor(fps * 60 / 200);
-  const maxLag = Math.ceil(fps * 60 / 60);
-  const ac = new Float32Array(maxLag + 2);
-  for (let lag = 1; lag <= maxLag + 1; lag++) {
-    let sum = 0, normA = 0, normB = 0;
-    for (let i = 0; i + lag < frames; i++) {
-      const u = onset[i], v = onset[i + lag];
-      sum += u * v;
-      normA += u * u;
-      normB += v * v;
-    }
-    ac[lag] = normA > 0 && normB > 0 ? sum / Math.sqrt(normA * normB) : 0;
-  }
-
-  let bestLag = 0, bestScore = -1, secondScore = -1;
-  for (let lag = minLag; lag <= maxLag; lag++) {
-    if (ac[lag] < ac[lag - 1] || ac[lag] < ac[lag + 1]) continue;
-    const score = ac[lag] + 0.35 * (ac[lag * 2] || 0) +
-      0.15 * (ac[lag * 3] || 0);
-    if (score > bestScore) {
-      secondScore = bestScore;
-      bestScore = score;
-      bestLag = lag;
-    } else if (score > secondScore) secondScore = score;
-  }
-  if (!bestLag || bestScore < 0.12) return 0;
-
-  // Refine the peak between adjacent frames.
-  const left = ac[bestLag - 1], peak = ac[bestLag], right = ac[bestLag + 1];
-  const curve = left - 2 * peak + right;
-  const refinedLag = curve ? bestLag + 0.5 * (left - right) / curve : bestLag;
-  let bpm = 60 * fps / refinedLag;
-
-  // Resolve octave ambiguity by comparing the corresponding half/double-time
-  // periodicities. Keep the tempo in the common musical range.
-  const candidates = [bpm, bpm / 2, bpm * 2].filter(v => v >= 60 && v <= 200);
-  const periodicity = (value) => {
-    const lag = Math.round(60 * fps / value);
-    return (ac[lag] || 0) + 0.25 * (ac[lag * 2] || 0);
-  };
-  candidates.sort((u, v) => periodicity(v) - periodicity(u));
-  bpm = candidates[0] || bpm;
-
-  // Reject ambiguous/noisy results rather than confidently showing a wrong BPM.
-  if (bestScore - Math.max(0, secondScore) < 0.008 && peak < 0.16) return 0;
-  return Math.round(bpm);
-}
-const BPM_RANGES = [[0, 89, '< 90'], [90, 109, '90–109'], [110, 129, '110–129'], [130, 149, '130–149'], [150, 999, '150+']];
-const metaStore = (() => { try { return JSON.parse(safeGet('crezi-beatmeta-v7', '{}')) || {}; } catch { return {}; } })();
-const saveMeta = () => safeSet('crezi-beatmeta-v7', JSON.stringify(metaStore));
+/* Beat list: titles come from filenames only. */
+const cleanBeatTitle = (file) => {
+  let title = file.replace(/\.[^.]+$/, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  title = title.replace(/(?:\s*[-|]\s*)?new$/i, '').trim();
+  return title || 'Untitled beat';
+};
 let work = Promise.resolve();
-const breathe = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 600 }) : setTimeout(r, 80)));
+const breathe = () => new Promise((resolve) => (window.requestIdleCallback ? requestIdleCallback(() => resolve(), { timeout: 600 }) : setTimeout(resolve, 80)));
 const queue = (job) => { work = work.then(job).catch(() => {}).then(breathe); };
-
-// Genre and BPM written inside the MP3 itself (ID3 tags), plus where the audio starts.
-async function readMp3Tags(url) {
-  try {
-    const response = await fetch(url);
-    if (!response.ok) return {};
-    const reader = response.body.getReader();
-    let d = new Uint8Array(0), need = 10;
-    const safe = (i) => (d[i] << 21) | (d[i + 1] << 14) | (d[i + 2] << 7) | d[i + 3];
-    const plain = (i) => ((d[i] << 24) | (d[i + 1] << 16) | (d[i + 2] << 8) | d[i + 3]) >>> 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      const joined = new Uint8Array(d.length + value.length);
-      joined.set(d); joined.set(value, d.length); d = joined;
-      if (d.length >= 10) {
-        if (d[0] !== 73 || d[1] !== 68 || d[2] !== 51) { reader.cancel().catch(() => {}); return { start: 0 }; }
-        need = Math.min(10 + safe(6), 192 * 1024);
-        if (d.length >= need) break;
-      }
-    }
-    reader.cancel().catch(() => {});
-    if (d.length < 10 || d[3] < 3) return { start: 0 };
-    const out = { start: 10 + safe(6) + (d[5] & 16 ? 10 : 0) };
-    const end = Math.min(d.length, 10 + safe(6));
-    let at = 10;
-    if (d[5] & 64) at += d[3] === 4 ? safe(10) : plain(10) + 4;
-    while (at + 10 <= end) {
-      const id = String.fromCharCode(d[at], d[at + 1], d[at + 2], d[at + 3]);
-      if (!/^[A-Z0-9]{4}$/.test(id)) break;
-      const size = d[3] === 4 ? safe(at + 4) : plain(at + 4);
-      if (size < 1 || at + 10 + size > end) break;
-      if (id === 'TBPM' || id === 'TCON') {
-        const enc = d[at + 10];
-        const code = enc === 1 ? (d[at + 11] === 254 ? 'utf-16be' : 'utf-16le') : enc === 2 ? 'utf-16be' : enc === 3 ? 'utf-8' : 'windows-1252';
-        const text = new TextDecoder(code).decode(d.subarray(at + 11, at + 10 + size)).split('\u0000')[0].trim();
-        if (id === 'TBPM') { const n = Math.round(parseFloat(text)); if (n >= 40 && n <= 300) out.bpm = n; }
-        else {
-          const code1 = text.match(/^\(?(\d{1,3})\)?$/);
-          const named = text.replace(/^\(\d+\)/, '').trim();
-          const genre = code1 ? ID3_GENRES[Number(code1[1])] : (canonGenre(named) || (named ? named.charAt(0).toUpperCase() + named.slice(1, 24) : ''));
-          if (genre) out.genre = genre;
-        }
-      }
-      at += 10 + size;
-    }
-    return out;
-  } catch { return {}; }
-}
-
-let dspWorker = null;
-function runDsp(raw, sr) {
-  const data = raw.subarray(0, Math.floor(sr * 50)).slice();
-  const local = () => ({ bpm: detectTempo(data, sr) });
-  return new Promise((resolve) => {
-    try {
-      if (!dspWorker) {
-        const src = detectTempo.toString() + '\nonmessage=function(e){var d=e.data,bpm=0;try{bpm=detectTempo(d.data,d.sr)}catch(_){}postMessage({bpm:bpm})}';
-        dspWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-      }
-      const w = dspWorker;
-      const ok = (e) => { w.removeEventListener('message', ok); w.removeEventListener('error', bad); resolve(e.data); };
-      const bad = () => { w.removeEventListener('message', ok); w.removeEventListener('error', bad); dspWorker = null; try { resolve(local()); } catch { resolve({ bpm: 0, genre: '' }); } };
-      w.addEventListener('message', ok); w.addEventListener('error', bad);
-      w.postMessage({ data, sr }, [data.buffer]);
-    } catch { try { resolve(local()); } catch { resolve({ bpm: 0, genre: '' }); } }
-  });
-}
-// Estimate tempo from a short audio sample. null = unavailable, 0 = rhythm too ambiguous.
-async function estimateBpm(url, start, whole, size) {
-  const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  if (!Ctx) return null;
-  const decode = async (ranged) => {
-    const response = await fetch(url, ranged ? { headers: { Range: `bytes=${start}-${start + 1200000 - 1}` } } : {});
-    if (!response.ok) throw new Error('fetch');
-    return new Ctx(1, 1, 22050).decodeAudioData(await response.arrayBuffer());
-  };
-  let audio = null;
-  if (!whole) { try { audio = await decode(true); } catch {} }
-  if (!audio && (!size || size <= 12e6)) { try { audio = await decode(false); } catch {} }
-  if (!audio) return null;
-  return await runDsp(audio.getChannelData(0), audio.sampleRate);
-}
 
 let playing = null;
 function beatCard(entry) {
-  const file = entry.name, key = file + ':' + (entry.sha || '');
-  const info = readName(file);
-  const manual = (content.beatInfo || {})[file.replace(/\.[^.]+$/, '')] || {}; // your own list in beatInfo always wins
-  if (manual.title) info.title = manual.title;
-  if (manual.genre) info.genre = canonGenre(manual.genre) || manual.genre;
-  if (manual.bpm) info.bpm = Number(manual.bpm);
+  const file = entry.name;
+  const title = cleanBeatTitle(file);
+  const isNew = /(^|[\s_-])new(?:\.[^.]+)?$/i.test(file);
   const url = 'beats/' + encodeURIComponent(file);
   const card = document.createElement('article');
   card.className = 'beat-card';
-  card.innerHTML = `<button type="button" class="beat-play">${ICON_PLAY}</button><div class="beat-body"><h3>${escapeHTML(info.title)}</h3><div class="beat-tags"></div><div class="beat-line"><input type="range" min="0" max="1000" value="0"><span class="beat-time">0:00</span></div><p class="beat-error" role="status" hidden></p></div>`;
-  const button = card.querySelector('button'), line = card.querySelector('input'), time = card.querySelector('.beat-time'), tags = card.querySelector('.beat-tags');
+  card.innerHTML = `<button type="button" class="beat-play">${ICON_PLAY}</button><div class="beat-body"><h3>${escapeHTML(title)}</h3><div class="beat-tags">${isNew ? `<span class="tag-new" data-i18n="newTag">${escapeHTML(t('newTag'))}</span>` : ''}</div><div class="beat-line"><input type="range" min="0" max="1000" value="0"><span class="beat-time">0:00</span></div><p class="beat-error" role="status" hidden></p></div>`;
+  const button = card.querySelector('button');
+  const line = card.querySelector('input');
+  const time = card.querySelector('.beat-time');
   const audio = new Audio();
   audio.preload = 'none';
-  button.setAttribute('aria-label', `Play ${info.title}`);
-  line.setAttribute('aria-label', `Timeline ${info.title}`);
+  button.setAttribute('aria-label', `Play ${title}`);
+  line.setAttribute('aria-label', `Timeline ${title}`);
   const error = card.querySelector('.beat-error');
   const limit = () => Math.min(PREVIEW, audio.duration || PREVIEW);
-  tags.setAttribute('aria-live', 'polite');
-  const showTags = () => {
-    const list = [];
-    const busy = info.busy && !(info.genre && info.bpm);
-    if (info.isNew) list.push(['tag-new', t('newTag'), 'newTag']);
-    list.push(['', info.genre ? (info.genreApprox ? `${t('approx')} ${info.genre}` : info.genre) : t('genreUnknown')]);
-    if (info.bpm) list.push(['', info.approx ? `${t('approx')} ${info.bpm} BPM` : `${info.bpm} BPM`]);
-    if (busy) list.push(['tag-busy', t('analysing'), 'analysing']);
-    tags.replaceChildren(...list.map(([cls, text, i18n]) => { const s = document.createElement('span'); if (cls) s.className = cls; if (i18n) s.dataset.i18n = i18n; s.textContent = text; return s; }));
-    card.dataset.genre = info.genre || '';
-    card.dataset.bpm = info.bpm || '';
-    card.dataset.new = info.isNew ? '1' : '';
+  const state = () => {
+    const on = !audio.paused;
+    button.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
+    button.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${title}`);
+    card.classList.toggle('is-playing', on);
   };
-  card._tags = showTags;
-  info.busy = !(info.genre && info.bpm); // show "Analysing…" straight away
-  showTags();
-  // 2) tags inside the MP3 (only what the file name did not already say)
-  let metaPromise;
-  card._meta = () => metaPromise || (metaPromise = (async () => {
-    const store = metaStore[key] || (metaStore[key] = {});
-    if (!store.m && /\.mp3$/i.test(file)) { store.m = await readMp3Tags(url); saveMeta(); }
-    const m = store.m || {};
-    if (!info.genre && m.genre) info.genre = m.genre;
-    if (!info.bpm && m.bpm) { info.bpm = m.bpm; info.approx = false; }
-    if (info.genre && info.bpm) info.busy = false;
-    showTags();
-  })());
-  // 3) BPM from the audio only. Genre is not inferable reliably from tempo or bass alone.
-  let analysed = false;
-  card._analyse = async () => {
-    if (analysed) return;
-    analysed = true;
-    try {
-      await card._meta();
-      if (info.bpm && info.genre) return;
-      const store = metaStore[key] || (metaStore[key] = {});
-      if (store.e === undefined) {
-        const found = await estimateBpm(url, (store.m && store.m.start) || 0, !/\.mp3$/i.test(file), entry.size);
-        if (found && found.bpm > 0) { store.e = found.bpm; saveMeta(); }
-      }
-      if (!info.bpm && store.e) { info.bpm = store.e; info.approx = true; }
-      
-    } catch {}
-    finally { info.busy = false; info.done = true; showTags(); beatsChanged(); }
+  const paint = () => {
+    const part = audio.duration ? Math.min(1, audio.currentTime / limit()) : 0;
+    line.value = Math.round(part * 1000);
+    line.style.setProperty('--done', part * 100 + '%');
+    time.textContent = clock(audio.currentTime || (audio.duration ? limit() : NaN));
+    if (audio.duration && audio.currentTime >= PREVIEW) { audio.pause(); audio.currentTime = 0; }
   };
-  const state = () => { const on = !audio.paused; button.innerHTML = on ? ICON_PAUSE : ICON_PLAY; button.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${info.title}`); card.classList.toggle('is-playing', on); };
-  const paint = () => { const part = audio.duration ? Math.min(1, audio.currentTime / limit()) : 0; line.value = Math.round(part * 1000); line.style.setProperty('--done', part * 100 + '%'); time.textContent = clock(audio.currentTime || (audio.duration ? limit() : NaN));
-    if (audio.duration && audio.currentTime >= PREVIEW) { audio.pause(); audio.currentTime = 0; } };
   button.addEventListener('click', () => {
     if (!audio.src) audio.src = url;
     if (!audio.paused) { audio.pause(); return; }
@@ -1628,12 +1333,11 @@ function beatCard(entry) {
     playing = audio;
     error.hidden = true;
     const failed = () => { error.textContent = t('beatError'); error.hidden = false; audio.removeAttribute('src'); state(); };
-    if ('mediaSession' in navigator && window.MediaMetadata) { // lock screen / notification player on phones
-      navigator.mediaSession.metadata = new MediaMetadata({ title: info.title, artist: 'CREZI', album: 'Beats', artwork: [{ src: '/favicon-96.png', sizes: '96x96', type: 'image/png' }, { src: '/favicon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/favicon-512.png', sizes: '512x512', type: 'image/png' }] });
+    if ('mediaSession' in navigator && window.MediaMetadata) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title, artist: 'CREZI', album: 'Beats', artwork: [{ src: '/favicon-96.png', sizes: '96x96', type: 'image/png' }, { src: '/favicon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/favicon-512.png', sizes: '512x512', type: 'image/png' }] });
     }
     audio.play().catch((first) => {
       if (first.name === 'AbortError') return;
-      // Second route: straight from GitHub, for a beat the website has not published yet.
       audio.src = BEATS_RAW + encodeURIComponent(file);
       audio.play().catch((second) => { if (second.name !== 'AbortError') failed(); });
     });
@@ -1644,88 +1348,47 @@ function beatCard(entry) {
   return card;
 }
 
-const BEATS_PER_PAGE = 6;
+const BEATS_PER_PAGE = 4;
 let beatCards = [], beatPage = 0;
-const beatFilter = { genre: '', bpm: -1, isNew: false };
-const filtersActive = () => !!(beatFilter.genre || beatFilter.bpm >= 0 || beatFilter.isNew);
-const inRange = (card, range) => !!card.dataset.bpm && Number(card.dataset.bpm) >= range[0] && Number(card.dataset.bpm) <= range[1];
-const beatMatches = (card) => (!beatFilter.genre || card.dataset.genre === beatFilter.genre)
-  && (beatFilter.bpm < 0 || inRange(card, BPM_RANGES[beatFilter.bpm]))
-  && (!beatFilter.isNew || card.dataset.new === '1');
-
 function showBeats(page) {
   const grid = $('#beatGrid');
-  const list = beatCards.filter(beatMatches);
-  const pages = Math.max(1, Math.ceil(list.length / BEATS_PER_PAGE));
-  beatPage = (page + pages) % pages;
-  if (playing) playing.pause();
-  const visible = list.slice(beatPage * BEATS_PER_PAGE, (beatPage + 1) * BEATS_PER_PAGE);
+  const pages = Math.max(1, Math.ceil(beatCards.length / BEATS_PER_PAGE));
+  beatPage = Math.max(0, Math.min(page, pages - 1));
+  if (playing) { playing.pause(); playing = null; }
+  const visible = beatCards.slice(beatPage * BEATS_PER_PAGE, (beatPage + 1) * BEATS_PER_PAGE);
   if (visible.length) grid.replaceChildren(...visible);
-  else { const none = document.createElement('p'); none.className = 'beat-empty'; none.textContent = t('noMatch'); grid.replaceChildren(none); }
-  grid.querySelectorAll('[data-i18n]').forEach((node) => { node.textContent = t(node.dataset.i18n); });
+  else {
+    const empty = document.createElement('p');
+    empty.className = 'beat-empty';
+    empty.textContent = t('noBeats');
+    grid.replaceChildren(empty);
+  }
   $('#beatPager').hidden = pages < 2;
   $('#beatCount').textContent = `${String(beatPage + 1).padStart(2, '0')} / ${String(pages).padStart(2, '0')}`;
-  // keep the height of a full page, so the arrows stay in the same place
-  if (pages > 1) grid.style.minHeight = Math.max(grid.offsetHeight, parseFloat(grid.style.minHeight) || 0) + 'px';
-  showFilters();
-  visible.forEach((card) => queue(() => card._analyse()));
+  $('#beatPrevious').disabled = beatPage === 0;
+  $('#beatNext').disabled = beatPage >= pages - 1;
 }
-// Called whenever a card learns a new genre / BPM: filters are rebuilt from what is really known.
-function beatsChanged() {
-  showFilters();
-  if (filtersActive() && !(playing && !playing.paused)) showBeats(beatPage);
-}
-function showFilters() {
-  const genres = [...new Set(beatCards.map((card) => card.dataset.genre).filter(Boolean))].sort();
-  const ranges = BPM_RANGES.map((range, index) => [index, range]).filter(([, range]) => beatCards.some((card) => inRange(card, range)));
-  const anyNew = beatCards.some((card) => card.dataset.new === '1');
-  $('#filterToggle').hidden = false;
-  $('#filterEmpty').hidden = !!(genres.length || ranges.length || anyNew);
-  const list = $('#filterList');
-  const kept = list.contains(document.activeElement) ? document.activeElement.dataset.key : '';
-  const apply = () => { $('#beatGrid').style.minHeight = ''; showBeats(0); };
-  const chip = (id, label, on, go) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'filter-chip'; b.dataset.key = id; b.textContent = label; b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', go); return b; };
-  const group = (title, chips) => { const g = document.createElement('div'); g.className = 'filter-group'; if (title) { const h = document.createElement('h3'); h.textContent = title; g.append(h); } const row = document.createElement('div'); row.className = 'filter-chips'; row.append(...chips); g.append(row); return g; };
-  const groups = [];
-  if (genres.length) groups.push(group(t('genre'), [chip('g:', t('all'), !beatFilter.genre, () => { beatFilter.genre = ''; apply(); }), ...genres.map((g) => chip('g:' + g, g, beatFilter.genre === g, () => { beatFilter.genre = g; apply(); }))]));
-  if (ranges.length) groups.push(group('BPM', [chip('b:-1', t('all'), beatFilter.bpm < 0, () => { beatFilter.bpm = -1; apply(); }), ...ranges.map(([i, range]) => chip('b:' + i, range[2], beatFilter.bpm === i, () => { beatFilter.bpm = i; apply(); }))]));
-  if (anyNew) groups.push(group('', [chip('n', t('newOnly'), beatFilter.isNew, () => { beatFilter.isNew = !beatFilter.isNew; apply(); })]));
-  list.replaceChildren(...groups);
-  if (kept) { const again = list.querySelector(`[data-key="${CSS.escape(kept)}"]`); if (again) again.focus(); }
-  $('#filterName').textContent = [beatFilter.genre, beatFilter.bpm >= 0 ? BPM_RANGES[beatFilter.bpm][2] + ' BPM' : '', beatFilter.isNew ? t('newTag') : ''].filter(Boolean).join(' · ') || t('all');
-}
-const filterPanel = $('#filterPanel');
-$('#filterToggle').addEventListener('click', () => {
-  filterPanel.showModal();
-  beatCards.forEach((card) => queue(() => card._analyse())); // the visitor wants to filter: make sure every beat has been looked at
-});
-['#filterClose', '#filterDone'].forEach((id) => $(id).addEventListener('click', () => filterPanel.close()));
-filterPanel.addEventListener('click', (event) => { if (event.target === filterPanel) filterPanel.close(); });
 $('#beatPrevious').addEventListener('click', () => showBeats(beatPage - 1));
 $('#beatNext').addEventListener('click', () => showBeats(beatPage + 1));
-addEventListener('resize', () => { $('#beatGrid').style.minHeight = ''; });
-// Language change: refresh the "approx." labels and the filter texts.
-new MutationObserver(() => { beatCards.forEach((card) => card._tags()); if (beatCards.length) showFilters(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
 async function loadBeats() {
-  let list = await fetchJSON(BEATS_API);
+  let list = await fetchJSON(BEATS_API + '?ref=main');
   if (!Array.isArray(list)) list = await fetchJSON('beats/index.json?v=' + Date.now());
   if (Array.isArray(list)) {
-    list = list.filter((item) => /\.(mp3|m4a|wav|ogg)$/i.test(item.name)).map((item) => ({ name: item.name, sha: item.sha || '', size: item.size || 0 }));
+    list = list.filter((item) => item && /\.(mp3|m4a|wav|ogg)$/i.test(item.name)).map((item) => ({ name: item.name, sha: item.sha || '', size: item.size || 0 }));
     safeSet('crezi-beats', JSON.stringify(list));
   } else {
     try { list = JSON.parse(safeGet('crezi-beats', '[]')).map((item) => typeof item === 'string' ? { name: item, sha: '' } : item); } catch { list = []; }
   }
-  if (!list.length) return;
+  // Keep the full beat collection; pagination only changes which four cards are visible.
   beatCards = list.map((entry) => beatCard(entry));
-  beatCards.forEach((card) => queue(async () => { await card._meta(); beatsChanged(); })); // tags of every beat first (small)
-  showBeats(0); // then the tempo of the beats on screen
-  beatCards.forEach((card) => queue(() => card._analyse())); // and of all the others, one after another
+  showBeats(0);
 }
-// Asks for the list only after the visitor scrolls or taps and gets close, so the first load stays light.
 function watchBeats() {
   if (!('IntersectionObserver' in window)) { loadBeats(); return; }
-  const watcher = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { watcher.disconnect(); loadBeats(); } }, { rootMargin: '500px' });
+  const watcher = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) { watcher.disconnect(); loadBeats(); }
+  }, { rootMargin: '500px' });
   watcher.observe($('#beats'));
 }
 const wakeEvents = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
