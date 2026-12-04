@@ -9,7 +9,7 @@
   <title>CREZI</title>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('crezi-theme')||'dark';var m=localStorage.getItem('crezi-motion');if(m)document.documentElement.dataset.motion=m}catch(e){document.documentElement.dataset.theme='dark'}</script>
   <link rel="canonical" href="https://itsscrezi.github.io/">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "CREZI", "alternateName": ["CREZI Music", "itsscrezi"], "url": "https://itsscrezi.github.io/"}, {"@type": "MusicGroup", "name": "CREZI", "url": "https://itsscrezi.github.io/", "image": "https://itsscrezi.github.io/crezi-preview.jpg", "logo": "https://itsscrezi.github.io/favicon-192.png", "description": "Independent Albanian music producer and artist.", "sameAs": ["https://www.instagram.com/itsscrezi/", "https://www.tiktok.com/@itsscrezi", "https://www.youtube.com/@itsscrezi", "https://open.spotify.com/artist/3qm3DDhWwc61SOjXkeu8eL"]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "CREZI", "alternateName": ["CREZI Music", "itsscrezi"], "url": "https://itsscrezi.github.io/"}, {"@type": "MusicGroup", "name": "CREZI", "url": "https://itsscrezi.github.io/", "image": "https://itsscrezi.github.io/crezi-preview.jpg", "logo": "https://itsscrezi.github.io/favicon-192.png", "description": "Independent Albanian music producer and artist.", "sameAs": ["https://www.instagram.com/itsscrezi/", "https://www.tiktok.com/@itsscrezi", "https://www.youtube.com/@itsscrezi", "https://open.spotify.com/artist/3qm3DDhWwc61SOjXkeu8eL"]}, {"@type": "MusicRecording", "name": "A E DIN", "byArtist": {"@type": "MusicGroup", "name": "CREZI", "url": "https://itsscrezi.github.io/"}, "url": "https://open.spotify.com/track/72GipCAxudNTFmI6Xl0CUi"}, {"@type": "MusicRecording", "name": "PIANO!", "byArtist": {"@type": "MusicGroup", "name": "AyFlori"}, "producer": {"@type": "MusicGroup", "name": "CREZI", "url": "https://itsscrezi.github.io/"}, "url": "https://open.spotify.com/track/4PqTVcr15EeWhJThgXP8pj"}]}</script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CREZI">
   <meta property="og:title" content="CREZI">
@@ -1487,6 +1487,7 @@ $('#contactForm')?.addEventListener('submit', (event) => {
       topic: values.topic,
       message: values.message,
       website: String(data.get('website') || ''),
+      lang: language,
       token
     })
   })
@@ -1833,8 +1834,11 @@ panel.addEventListener('close', () => {
 /* ---------- Start ---------- */
 installLanguagePicker();
 applyLanguage(safeGet('crezi-language', 'en'));
+renderPhotoCarousel();
+if (!navigator.onLine) showOops('offline');
 
-/* Menu links scroll to their section; the address stays clean, without #. */
+/* Menu links show /home, /music, /beats, /about or /contact, without #. After a refresh, 404.html sends the visitor back here. */
+const PAGE_PATHS = { home: 'home', discography: 'music', beats: 'beats', about: 'about', contact: 'contact' };
 const SECTIONS = { home: 'home', music: 'discography', discography: 'discography', beats: 'beats', about: 'about', contact: 'contact' };
 function goToSection(id, smooth) {
   if (id === 'beats') wakeBeats();
@@ -1846,13 +1850,15 @@ document.addEventListener('click', (event) => {
   const id = link.getAttribute('href').slice(1);
   if (!SECTIONS[id]) return;
   event.preventDefault();
-  history.replaceState(history.state, '', '/');
+  const path = '/' + PAGE_PATHS[SECTIONS[id]];
+  if (location.pathname !== path) history.pushState(null, '', path);
   goToSection(SECTIONS[id], true);
 });
+addEventListener('popstate', () => goToSection(SECTIONS[location.pathname.replace(/\//g, '')] || 'home', true));
 // Older links such as /#beats still land on the right section.
 const arrival = SECTIONS[new URLSearchParams(location.search).get('go') || location.hash.slice(1)];
 if (arrival) {
-  history.replaceState(history.state, '', '/');
+  history.replaceState(null, '', '/' + PAGE_PATHS[arrival]);
   goToSection(arrival);
   addEventListener('load', () => setTimeout(() => goToSection(arrival), 400));
 }
