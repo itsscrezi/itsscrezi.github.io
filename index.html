@@ -490,6 +490,8 @@ html{scroll-padding-top:124px}
 #musicGrid .embed-toggle{width:100%!important;padding:9px!important;font-size:.62rem}
 #musicGrid .spotify-player-shell:not([hidden]){min-width:0}
 }
+#musicPager{margin-top:14px}
+#musicPager span{min-width:8ch;text-align:center;font-variant-numeric:tabular-nums}
   </style>
   <link rel="expect" href="#pageEnd" blocking="render">
 </head>
@@ -918,54 +920,26 @@ function renderMusic() {
   renderMusicPager(pages);
 }
 
+function goMusic(delta) {
+  const pages = Math.ceil((content.music || []).length / MUSIC_PAGE_SIZE);
+  if (pages < 2) return;
+  musicPage = (musicPage - 1 + delta + pages) % pages + 1;
+  renderMusic();
+}
 function renderMusicPager(pages) {
   let pager = $('#musicPager');
   if (!pager) {
-    pager = document.createElement('nav');
+    pager = document.createElement('div');
     pager.id = 'musicPager';
-    pager.className = 'music-pager';
+    pager.className = 'carousel-controls';
+    const arrow = (path, delta) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"></path></svg>`; b.addEventListener('click', () => goMusic(delta)); return b; };
+    pager.append(arrow('M15 5l-7 7 7 7', -1), document.createElement('span'), arrow('M9 5l7 7-7 7', 1));
     $('#musicGrid').insertAdjacentElement('afterend', pager);
   }
-  pager.replaceChildren();
   pager.hidden = pages < 2;
-  if (pages < 2) return;
-  pager.setAttribute('aria-label', t('pages'));
-
-  const go = (page) => {
-    musicPage = page;
-    renderMusic();
-    const section = $('#discography');
-    if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-  const make = (html, label, page, disabled, current) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'pager-button';
-    b.innerHTML = html;
-    b.setAttribute('aria-label', label);
-    if (disabled) b.disabled = true;
-    if (current) b.setAttribute('aria-current', 'page');
-    else b.addEventListener('click', () => go(page));
-    return b;
-  };
-  pager.appendChild(make('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>', t('previousPage'), musicPage - 1, musicPage === 1));
-
-  // 1 ... current-1 current current+1 ... last
-  const shown = [...new Set([1, pages, musicPage - 1, musicPage, musicPage + 1])].filter((p) => p >= 1 && p <= pages).sort((a, b) => a - b);
-  let last = 0;
-  shown.forEach((p) => {
-    if (p - last > 1) {
-      const gap = document.createElement('span');
-      gap.className = 'pager-gap';
-      gap.setAttribute('aria-hidden', 'true');
-      gap.textContent = '…';
-      pager.appendChild(gap);
-    }
-    pager.appendChild(make(String(p), `${t('page')} ${p}`, p, false, p === musicPage));
-    last = p;
-  });
-
-  pager.appendChild(make('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>', t('nextPage'), musicPage + 1, musicPage === pages));
+  pager.children[0].setAttribute('aria-label', t('previousPage'));
+  pager.children[2].setAttribute('aria-label', t('nextPage'));
+  pager.children[1].textContent = `${String(musicPage).padStart(2, '0')} / ${String(pages).padStart(2, '0')}`;
 }
 
 /* ---------- Photo carousel ---------- */
@@ -1331,20 +1305,22 @@ if (location.hash === '#beats') wakeBeats();
 
 /* ---------- Soft sounds ---------- */
 let audioContext;
-function beep(notes) {
-  if (safeGet('crezi-sound', 'off') !== 'on') return;
+let lastPop = 0;
+function pop(pitch) {
+  if (safeGet('crezi-sound', 'off') !== 'on' || Date.now() - lastPop < 150) return;
+  lastPop = Date.now();
   try {
     audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
     audioContext.resume();
-    notes.forEach((hz, i) => {
-      const tone = audioContext.createOscillator(), volume = audioContext.createGain(), at = audioContext.currentTime + i * .08;
-      tone.frequency.value = hz;
-      volume.gain.setValueAtTime(.0001, at);
-      volume.gain.exponentialRampToValueAtTime(.05, at + .01);
-      volume.gain.exponentialRampToValueAtTime(.0001, at + .09);
-      tone.connect(volume).connect(audioContext.destination);
-      tone.start(at); tone.stop(at + .1);
-    });
+    const tone = audioContext.createOscillator(), volume = audioContext.createGain(), at = audioContext.currentTime + .005;
+    tone.type = 'sine';
+    tone.frequency.setValueAtTime(pitch * .7, at);
+    tone.frequency.exponentialRampToValueAtTime(pitch, at + .07);
+    volume.gain.setValueAtTime(0, at);
+    volume.gain.linearRampToValueAtTime(.045, at + .015);
+    volume.gain.exponentialRampToValueAtTime(.0001, at + .16);
+    tone.connect(volume).connect(audioContext.destination);
+    tone.start(at); tone.stop(at + .18);
   } catch {}
 }
 const soundSwitch = $('#soundSwitch');
@@ -1354,7 +1330,8 @@ paintSound();
 document.addEventListener('click', (event) => {
   const hit = event.target.closest('button, a');
   if (!hit || hit.classList.contains('beat-play')) return;
-  beep(['copyButton', 'copyLink', 'saveQr'].includes(hit.id) ? [660, 990] : [520]);
+  if (!event.isTrusted) return;
+  pop(['copyButton', 'copyLink', 'saveQr'].includes(hit.id) ? 660 : 440);
 });
 
 /* ---------- 404 screen: no internet, or something in the site really breaks ---------- */
@@ -1376,6 +1353,31 @@ addEventListener('error', (event) => {
   bugShown = true; showOops('bug');
 });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+/* ---------- Browse with swipes and the keyboard arrows: songs, beats, photos ---------- */
+const sliders = [
+  ['#discography', goMusic],
+  ['#beats', (d) => $(d < 0 ? '#beatPrevious' : '#beatNext').closest('[hidden]') || $(d < 0 ? '#beatPrevious' : '#beatNext').click()],
+  ['#about', (d) => $(d < 0 ? '#photoPrevious' : '#photoNext').click()]
+];
+sliders.forEach(([id, move]) => {
+  const area = $(id);
+  let x = null, y = 0;
+  area.addEventListener('touchstart', (e) => { x = e.target.closest('input, iframe, .beat-filters') ? null : e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+  area.addEventListener('touchend', (e) => {
+    if (x === null) return;
+    const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1);
+    x = null;
+  }, { passive: true });
+});
+addEventListener('keydown', (event) => {
+  if ((event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (document.querySelector('dialog[open]') || event.target.closest('input, textarea, select, .language-visual')) return;
+  // the arrows work on the section that is in the middle of the screen
+  const found = sliders.find(([id]) => { const r = $(id).getBoundingClientRect(); return r.top < innerHeight / 2 && r.bottom > innerHeight / 2; });
+  if (found) found[1](event.key === 'ArrowLeft' ? -1 : 1);
+});
 
 /* ---------- Start ---------- */
 installLanguagePicker();
