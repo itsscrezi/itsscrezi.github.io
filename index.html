@@ -604,7 +604,34 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
 @keyframes toast-rise{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .link-done::after{transform:scaleX(0)}
 .link-box.is-copied .link-done::after{animation:toast-rise 1.8s linear forwards!important}
-  </style>
+  /* softer beats */
+#beats .carousel-controls button{border-radius:50%}
+#beats .beat-card{border-radius:18px;border-color:transparent;padding:18px;gap:14px;transition:border-color .4s ease,transform .45s cubic-bezier(.34,1.4,.55,1),box-shadow .4s ease}
+#beats .beat-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(0,0,0,.18)}
+#beats .beat-card.is-playing{border-color:rgba(200,30,30,.55)}
+#beats .beat-body .beat-tags{gap:0;margin-bottom:8px;min-height:18px}
+#beats .beat-tags span{padding:0;border:0;font-size:.8rem;letter-spacing:.02em;text-transform:none}
+#beats .beat-tags span+span::before{content:"·";margin:0 8px}
+#beats .beat-tags .tag-new{margin-right:8px;padding:1px 8px;border-radius:99px;background:rgba(200,30,30,.16);color:var(--text)}
+#beats .beat-tags .tag-new+span::before{content:none}
+#beats .beat-fav{top:16px;right:16px;padding:4px 10px;border-radius:99px;background:rgba(245,179,1,.16);color:var(--text);box-shadow:inset 0 0 0 1px rgba(245,179,1,.45);font-weight:500;letter-spacing:.04em;text-transform:none;font-size:.72rem}
+#beats .beat-filter-open{border-radius:99px;text-transform:none;letter-spacing:.02em;font-size:.85rem}
+#beats .beat-notice{border:0;border-radius:18px;background:var(--surface)}
+#beats .beat-skeleton{border:0;border-radius:18px}
+#beats .beat-grid>.beat-card{animation:soft-pop .5s cubic-bezier(.34,1.3,.55,1) backwards}
+#beats .beat-grid>.beat-card:nth-child(2){animation-delay:.07s}
+#beats .beat-grid>.beat-card:nth-child(3){animation-delay:.14s}
+#beatFilterPanel{border-radius:22px;border-top-width:1px;border-top-color:var(--line)}
+#beatFilterPanel .beat-options{flex-direction:row;flex-wrap:wrap;gap:10px;margin:4px 0 20px}
+#beatFilterPanel .beat-options .setting-row{width:auto;min-height:44px;margin:0;padding:0 18px;border-radius:99px;font-size:.88rem;letter-spacing:.02em;text-transform:none;transition:background .25s ease,border-color .25s ease,transform .35s cubic-bezier(.34,1.5,.55,1)}
+#beatFilterPanel .beat-options .setting-row:active{transform:scale(.94)}
+#beatFilterPanel .beat-options .setting-row[aria-pressed="true"]{background:rgba(200,30,30,.18);border-color:#c81e1e;color:var(--text)}
+#beatFilterPanel .settings-done{border-radius:99px}
+@media (max-width:620px){#beats .beat-card{padding:14px}#beats .beat-card.is-fav{padding-top:44px}#beats .beat-fav{top:12px;right:12px}}
+@media (prefers-reduced-motion:reduce){#beats .beat-grid>.beat-card{animation:none}}
+:root[data-motion="off"] #beats .beat-grid>.beat-card{animation:none}
+:root[data-motion="off"] #beats .beat-card,:root[data-motion="off"] #beatFilterPanel .setting-row{transition:none}
+</style>
   <link rel="expect" href="#pageEnd" blocking="render">
 </head>
 <body>
@@ -1564,6 +1591,10 @@ $('#beatPrevious').addEventListener('click', () => showBeats(beatPage - 1));
 $('#beatNext').addEventListener('click', () => showBeats(beatPage + 1));
 
 const FAV_FILTER = '*fav';
+let pendingGenre = '';
+const FILTER_SAVED = { en: 'Filter applied', nl: 'Filter toegepast', fr: 'Filtre appliqué', sq: 'Filtri u aplikua', de: 'Filter angewendet' };
+Object.keys(FILTER_SAVED).forEach((code) => { if (translations[code]) translations[code].filterSaved = FILTER_SAVED[code]; });
+const markOptions = () => [...$('#beatOptions').children].forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.value === pendingGenre)));
 const beatFilterOpen = $('#beatFilterOpen'), beatFilterPanel = $('#beatFilterPanel');
 function buildBeatFilter() {
   const box = $('#beatOptions');
@@ -1576,21 +1607,25 @@ function buildBeatFilter() {
     button.className = 'setting-row';
     button.textContent = key ? t(key) : value;
     if (key) button.dataset.i18n = key;
+    button.dataset.value = value;
     button.setAttribute('aria-pressed', String(value === beatGenre));
-    button.addEventListener('click', () => {
-      beatGenre = value;
-      [...box.children].forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
-      beatFilterOpen.classList.toggle('is-active', Boolean(value));
-      showBeats(0);
-      beatFilterPanel.close();
-    });
+    button.addEventListener('click', () => { pendingGenre = value; markOptions(); });
     return button;
   }));
   beatFilterOpen.hidden = !(genres.length || favorites.length);
 }
-beatFilterOpen.addEventListener('click', () => beatFilterPanel.showModal());
+beatFilterOpen.addEventListener('click', () => { pendingGenre = beatGenre; markOptions(); beatFilterPanel.showModal(); });
 $('#beatFilterClose').addEventListener('click', () => beatFilterPanel.close());
-$('#beatFilterDone').addEventListener('click', () => beatFilterPanel.close());
+// Only Done saves the choice; the cross, Escape and a tap outside leave the list as it was.
+$('#beatFilterDone').addEventListener('click', () => {
+  beatFilterPanel.close();
+  if (pendingGenre === beatGenre) return;
+  beatGenre = pendingGenre;
+  beatFilterOpen.classList.toggle('is-active', Boolean(beatGenre));
+  showBeats(0);
+  showToast('✓ ' + t('filterSaved'), false, 2600);
+  setTimeout(() => pop(660), 180);
+});
 beatFilterPanel.addEventListener('click', (event) => { if (event.target === beatFilterPanel) beatFilterPanel.close(); });
 
 async function loadBeatInfo() {
