@@ -1242,6 +1242,31 @@ const CREZI_EMAIL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxfPPxlEip
 let pendingContactToken = null;
 let contactTimeout = null;
 
+let sendingTimer = null;
+function stopSending() { clearInterval(sendingTimer); sendingTimer = null; }
+function dotted(node, base, n) {
+  node.textContent = base;
+  for (let i = 0; i < 3; i++) {
+    const dot = document.createElement('span');
+    dot.textContent = '.';
+    dot.style.visibility = i < n ? 'visible' : 'hidden';
+    node.appendChild(dot);
+  }
+}
+function startSending(status) {
+  stopSending();
+  const base = t('sending').replace(/[….]+$/, '');
+  const toastText = $('#toastMessage');
+  let step = 0;
+  const tick = () => {
+    const n = (step++ % 3) + 1;
+    dotted(status, base, n);
+    if (toastText) dotted(toastText, base, n);
+  };
+  tick();
+  sendingTimer = setInterval(tick, 400);
+}
+
 function showContactFallback(status, values, detail = '') {
   const mail = document.createElement('a');
   mail.className = 'mail-instead';
@@ -1258,12 +1283,14 @@ function showContactError(status, values, detail = '') {
 // A failed fetch response does not prove that Apps Script failed to send the email.
 // Google may process the POST successfully while the browser cannot read its response.
 function showContactUnconfirmed(status) {
+  stopSending();
   status.textContent = 'Your message may have been sent, but the website could not confirm it. Please check your inbox before trying again.';
   showToast('Submission sent? Confirmation unavailable.', true, 5000);
 }
 
 function finishContact(result, values) {
   if (!pendingContactToken || result.token !== pendingContactToken) return;
+  stopSending();
 
   clearTimeout(contactTimeout);
   contactTimeout = null;
@@ -1368,10 +1395,8 @@ $('#contactForm')?.addEventListener('submit', (event) => {
 
   button.disabled = true;
   status.classList.remove('is-sent');
-  status.textContent = t('sending');
-
-  // NEW: show the toast immediately so the user sees feedback right away
-  showToast(t('sending'), false, 12000);
+  showToast(t('sending'), false, 45000);
+  startSending(status);
 
   const bytes = new Uint8Array(18);
   if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
@@ -1663,6 +1688,6 @@ if (!navigator.onLine) showOops('offline');
   </script>
   <div id="pageEnd"></div>
   <script>(function(){var d=0;function go(){if(d)return;d=1;var l=document.createElement("style");l.textContent="@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(dm-sans.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400 700;font-display:swap;src:url(space-grotesk.woff2) format('woff2')}";document.head.appendChild(l);var g=document.createElement("script");g.async=1;g.setAttribute("data-goatcounter","https://itsscrezi.goatcounter.com/count");g.src="https://gc.zgo.at/count.js";document.body.appendChild(g)}addEventListener("load",function(){try{new PerformanceObserver(function(){setTimeout(go,400)}).observe({type:"largest-contentful-paint",buffered:true})}catch(e){}setTimeout(go,2500)})})()</script>
-  <noscript><style>@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(dm-sans.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400 700;font-display:swap;src:url(space-grotesk.woff2) format('woff2')}</noscript>
+  <noscript><style>@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(dm-sans.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400 700;font-display:swap;src:url(space-grotesk.woff2) format('woff2')}</style></noscript>
 </body>
 </html>
