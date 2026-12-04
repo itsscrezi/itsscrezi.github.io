@@ -1255,6 +1255,13 @@ function showContactError(status, values, detail = '') {
   showToast('Couldn’t send, try again later.', true, 3600);
 }
 
+// A failed fetch response does not prove that Apps Script failed to send the email.
+// Google may process the POST successfully while the browser cannot read its response.
+function showContactUnconfirmed(status) {
+  status.textContent = 'Your message may have been sent, but the website could not confirm it. Please check your inbox before trying again.';
+  showToast('Submission sent? Confirmation unavailable.', true, 5000);
+}
+
 function finishContact(result, values) {
   if (!pendingContactToken || result.token !== pendingContactToken) return;
 
@@ -1282,14 +1289,14 @@ function finishContact(result, values) {
 function pollContactResult(token, values, attempt = 0) {
   if (pendingContactToken !== token) return;
 
-  if (attempt >= 25) {
+  if (attempt >= 45) {
     pendingContactToken = null;
     clearTimeout(contactTimeout);
     contactTimeout = null;
     const button = $('#submitButton');
     const status = $('#formStatus');
     if (button) button.disabled = false;
-    if (status) showContactError(status, values, 'The email service did not confirm the submission.');
+    if (status) showContactUnconfirmed(status);
     return;
   }
 
@@ -1368,8 +1375,8 @@ $('#contactForm')?.addEventListener('submit', (event) => {
     if (pendingContactToken !== token) return;
     pendingContactToken = null;
     button.disabled = false;
-    showContactError(status, values, 'The email service did not respond in time.');
-  }, 35000);
+    showContactUnconfirmed(status);
+  }, 65000);
 
   // Send with fetch and read the answer straight from the POST (1-3 seconds).
   // If that answer can't be read, fall back to polling for the result.
