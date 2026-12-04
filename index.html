@@ -469,11 +469,15 @@ html:has(.settings-panel[open]){overflow:hidden}
 @media (max-width:620px){.beat-grid{gap:10px}.beat-card{padding:12px}.beat-line{gap:6px}.beat-line input{min-width:0}.beat-body h3{font-size:.95rem}}
 .settings-panel{margin:auto;max-height:calc(100dvh - 28px)}
 .beat-tags .tag-new{background:#c81e1e;border-color:#c81e1e;color:#fff}
-.beat-tags .tag-fav{background:#f5b301;border-color:#f5b301;color:#111}
-.beat-filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.beat-filter[hidden]{display:none}
-.beat-filter button{padding:7px 14px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-.beat-filter button[aria-pressed="true"]{background:#c81e1e;border-color:#c81e1e;color:#fff}
+.beat-filter-open{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:10px 16px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.beat-filter-open[hidden]{display:none}
+.beat-filter-open:hover,.beat-filter-open:focus-visible,.beat-filter-open.is-active{border-color:var(--accent)}
+.beat-filter-open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.beat-options{display:flex;flex-direction:column}
+.beat-options .setting-row[aria-pressed="true"]{border-color:var(--accent);background:#c81e1e;color:#fff}
+.beat-card{position:relative}
+.beat-fav{position:absolute;top:12px;right:12px;padding:3px 8px;background:#f5b301;color:#111;font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+@media (max-width:620px){.beat-card.is-fav{padding-top:38px}.beat-fav{top:8px;right:8px}}
 .beat-skeleton{height:150px;border:1px solid var(--line);background:linear-gradient(100deg,var(--surface) 40%,rgba(128,128,128,.18) 50%,var(--surface) 60%) 0 0/300% 100%;animation:shimmer 1.4s linear infinite}
 @keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
 @media (max-width:620px){.beat-skeleton{height:90px}}
@@ -635,6 +639,13 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
     <a href="#about" data-i18n="about">About</a>
     <a href="#contact" data-i18n="contact">Contact</a>
   </nav>
+  <dialog class="settings-panel" id="beatFilterPanel" aria-labelledby="beatFilterHeading">
+    <div class="settings-card">
+      <div class="settings-head"><h2 id="beatFilterHeading" data-i18n="filter">Filter</h2><button class="icon-button" id="beatFilterClose" type="button" aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+      <div class="beat-options" id="beatOptions" role="group" aria-label="Genre"></div>
+      <button class="settings-done" id="beatFilterDone" type="button" data-i18n="done">Done</button>
+    </div>
+  </dialog>
   <dialog class="settings-panel" id="settingsPanel" aria-labelledby="settingsHeading">
     <div class="settings-card">
       <div class="settings-head"><h2 id="settingsHeading" data-i18n="settings">Settings</h2><button class="icon-button" id="settingsClose" type="button" aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
@@ -678,7 +689,7 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
     <section class="section-shell section-block" id="beats">
       <div class="section-heading"><h2 data-i18n="beats">Beats</h2></div>
       <p class="beat-intro" data-i18n="previewNote">All beats here are 30-second previews.</p>
-<div class="beat-filter" id="beatFilter" role="group" aria-label="Genre" hidden></div>
+<button type="button" class="beat-filter-open" id="beatFilterOpen" aria-haspopup="dialog" aria-controls="beatFilterPanel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="3"></circle><circle cx="8" cy="17" r="3"></circle></svg><span data-i18n="filter">Filter</span></button>
 <div class="beat-grid" id="beatGrid"></div>
       <div class="carousel-controls" id="beatPager" hidden>
         <button type="button" id="beatPrevious" aria-label="Previous page" data-i18n-aria="previousPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
@@ -1481,8 +1492,8 @@ function beatCard(entry, info = {}) {
   const url = 'beats/' + encodeURIComponent(file);
   const card = document.createElement('article');
   card.className = 'beat-card';
-  card.innerHTML = `<button type="button" class="beat-play">${ICON_PLAY}</button><div class="beat-body"><h3>${escapeHTML(title)}</h3><div class="beat-tags">${isNew ? `<span class="tag-new" data-i18n="newTag">${escapeHTML(t('newTag'))}</span>` : ''}${info.favorite ? `<span class="tag-fav" data-i18n="favTag">${escapeHTML(t('favTag'))}</span>` : ''}${info.genre ? `<span>≈ ${escapeHTML(info.genre)}</span>` : ''}${info.bpm ? `<span>≈ ${escapeHTML(info.bpm)} BPM</span>` : ''}</div><div class="beat-line"><input type="range" min="0" max="1000" value="0"><span class="beat-time">0:00</span></div><p class="beat-error" role="status" hidden></p></div>`;
-  const button = card.querySelector('button');
+  card.innerHTML = `${info.favorite ? `<span class="beat-fav" data-i18n="favTag">${escapeHTML(t('favTag'))}</span>` : ''}<button type="button" class="beat-play">${ICON_PLAY}</button><div class="beat-body"><h3>${escapeHTML(title)}</h3><div class="beat-tags">${isNew ? `<span class="tag-new" data-i18n="newTag">${escapeHTML(t('newTag'))}</span>` : ''}${info.genre ? `<span>≈ ${escapeHTML(info.genre)}</span>` : ''}${info.bpm ? `<span>≈ ${escapeHTML(info.bpm)} BPM</span>` : ''}</div><div class="beat-line"><input type="range" min="0" max="1000" value="0"><span class="beat-time">0:00</span></div><p class="beat-error" role="status" hidden></p></div>`;
+  const button = card.querySelector('.beat-play');
   const line = card.querySelector('input');
   const time = card.querySelector('.beat-time');
   const audio = new Audio();
@@ -1524,6 +1535,7 @@ function beatCard(entry, info = {}) {
   ['play', 'pause'].forEach((name) => audio.addEventListener(name, state));
   ['timeupdate', 'loadedmetadata'].forEach((name) => audio.addEventListener(name, paint));
   card.dataset.genre = info.genre || '';
+  if (info.favorite) { card.classList.add('is-fav'); card.dataset.fav = '1'; }
   return card;
 }
 
@@ -1531,7 +1543,7 @@ const BEATS_PER_PAGE = 3;
 let beatCards = [], beatPage = 0, beatGenre = '';
 function showBeats(page) {
   const grid = $('#beatGrid');
-  const matches = beatCards.filter((card) => !beatGenre || card.dataset.genre === beatGenre);
+  const matches = beatCards.filter((card) => !beatGenre || (beatGenre === FAV_FILTER ? card.dataset.fav : card.dataset.genre === beatGenre));
   const pages = Math.max(1, Math.ceil(matches.length / BEATS_PER_PAGE));
   beatPage = Math.max(0, Math.min(page, pages - 1));
   if (playing) { playing.pause(); playing = null; }
@@ -1551,24 +1563,35 @@ function showBeats(page) {
 $('#beatPrevious').addEventListener('click', () => showBeats(beatPage - 1));
 $('#beatNext').addEventListener('click', () => showBeats(beatPage + 1));
 
+const FAV_FILTER = '*fav';
+const beatFilterOpen = $('#beatFilterOpen'), beatFilterPanel = $('#beatFilterPanel');
 function buildBeatFilter() {
-  const bar = $('#beatFilter');
+  const box = $('#beatOptions');
   const genres = [...new Set(beatCards.map((card) => card.dataset.genre).filter(Boolean))].sort();
-  bar.replaceChildren(...['', ...genres].map((genre) => {
+  const favorites = beatCards.some((card) => card.dataset.fav) ? [FAV_FILTER] : [];
+  box.replaceChildren(...['', ...favorites, ...genres].map((value) => {
     const button = document.createElement('button');
+    const key = value === '' ? 'all' : value === FAV_FILTER ? 'favTag' : '';
     button.type = 'button';
-    button.textContent = genre || t('all');
-    if (!genre) button.dataset.i18n = 'all';
-    button.setAttribute('aria-pressed', String(genre === beatGenre));
+    button.className = 'setting-row';
+    button.textContent = key ? t(key) : value;
+    if (key) button.dataset.i18n = key;
+    button.setAttribute('aria-pressed', String(value === beatGenre));
     button.addEventListener('click', () => {
-      beatGenre = genre;
-      [...bar.children].forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      beatGenre = value;
+      [...box.children].forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      beatFilterOpen.classList.toggle('is-active', Boolean(value));
       showBeats(0);
+      beatFilterPanel.close();
     });
     return button;
   }));
-  bar.hidden = !genres.length;
+  beatFilterOpen.hidden = !(genres.length || favorites.length);
 }
+beatFilterOpen.addEventListener('click', () => beatFilterPanel.showModal());
+$('#beatFilterClose').addEventListener('click', () => beatFilterPanel.close());
+$('#beatFilterDone').addEventListener('click', () => beatFilterPanel.close());
+beatFilterPanel.addEventListener('click', (event) => { if (event.target === beatFilterPanel) beatFilterPanel.close(); });
 
 async function loadBeatInfo() {
   // The raw file is read first, so changes made by the GitHub Action show up without a new Pages build.
