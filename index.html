@@ -494,6 +494,7 @@ html:has(.settings-panel[open]){overflow:hidden}
 #musicPager span{min-width:8ch;text-align:center;font-variant-numeric:tabular-nums}
 .toast{position:fixed;z-index:200;left:50%;bottom:24px;width:max-content;max-width:calc(100% - 32px);padding:14px 22px;background:#15803d;color:#fff;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 14px 34px rgba(0,0,0,.3);opacity:0;visibility:hidden;transform:translate(-50%,14px) scale(.96);transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.4,.55,1),visibility 0s .3s;pointer-events:none}
 .toast.is-shown{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.4,.55,1),visibility 0s}
+.toast.is-error{background:#b42318}
 .oops,.oops::backdrop{background:#0b0b0b;backdrop-filter:none;-webkit-backdrop-filter:none}
 .oops{color:#f7f3f0}
 :root[data-theme="light"] .oops,:root[data-theme="light"] .oops::backdrop{background:#f5f1ec}
@@ -1234,6 +1235,18 @@ function showContactFallback(status, values, detail = '') {
   status.replaceChildren(t('sendError') + (detail ? ` ${detail}` : '') + ' ', mail);
 }
 
+function showContactError(status, values, detail = '') {
+  showContactFallback(status, values, detail);
+  const toast = $('#toast');
+  if (!toast) return;
+  toast.textContent = 'OOPS — COULDN’T SEND IT. PLEASE TRY AGAIN LATER.';
+  toast.classList.add('is-error', 'is-shown');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('is-shown', 'is-error');
+  }, 3500);
+}
+
 function finishContact(result, values) {
   if (!pendingContactToken || result.token !== pendingContactToken) return;
 
@@ -1252,7 +1265,7 @@ function finishContact(result, values) {
     status.classList.add('is-sent');
     form.reset();
   } else {
-    showContactFallback(status, values, result.error || 'Please try again.');
+    showContactError(status, values, result.error || 'Please try again.');
   }
 }
 
@@ -1268,7 +1281,7 @@ function pollContactResult(token, values, attempt = 0) {
     const button = $('#submitButton');
     const status = $('#formStatus');
     if (button) button.disabled = false;
-    if (status) showContactFallback(status, values, 'The email service did not confirm the submission.');
+    if (status) showContactError(status, values, 'The email service did not confirm the submission.');
     return;
   }
 
@@ -1359,8 +1372,8 @@ $('#contactForm')?.addEventListener('submit', (event) => {
     if (pendingContactToken !== token) return;
     pendingContactToken = null;
     button.disabled = false;
-    showContactFallback(status, values, 'The email service timed out.');
-  }, 65000);
+    showContactError(status, values, 'The email service did not respond in time.');
+  }, 20000);
 
   // POST the private message in the hidden iframe; poll separately for status.
   HTMLFormElement.prototype.submit.call(form);
@@ -1588,6 +1601,7 @@ panel.addEventListener('close', () => {
     if (oops.open || settingsNow() === settingsBefore) return;
     const toast = $('#toast');
     toast.textContent = '✓ ' + t('saved');
+    toast.classList.remove('is-error');
     toast.classList.add('is-shown');
     pop(660);
     clearTimeout(toastTimer);
