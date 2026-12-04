@@ -1,5 +1,5 @@
 // Shows the 404 screen whenever the site is opened without internet.
-const CACHE = 'crezi-offline-v2';
+const CACHE = 'crezi-offline-v3';
 const FILES = ['404.html', 'dm-sans.woff2', 'space-grotesk.woff2'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then(async (cache) => {
