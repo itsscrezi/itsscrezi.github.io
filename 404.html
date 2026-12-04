@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0b0b">
   <meta name="robots" content="noindex">
   <title>404 — CREZI</title>
-  <script>try{var th=localStorage.getItem('crezi-theme');if(th)document.documentElement.dataset.theme=th;}catch(e){}</script>
+  <script>try{if(localStorage.getItem('crezi-motion')==='off')document.documentElement.dataset.motion='off';var th=localStorage.getItem('crezi-theme');if(th)document.documentElement.dataset.theme=th;}catch(e){}</script>
   <style>
     @font-face{font-family:'DM Sans';font-weight:400 700;font-display:swap;src:url(/dm-sans.woff2) format('woff2')}
     @font-face{font-family:'Space Grotesk';font-weight:400 700;font-display:swap;src:url(/space-grotesk.woff2) format('woff2')}
@@ -27,6 +27,11 @@
     .button{display:inline-flex;align-items:center;gap:16px;min-height:50px;margin-top:16px;padding:12px 20px;border:1px solid var(--text);background:var(--text);color:var(--bg);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;transition:transform .5s cubic-bezier(.22,.7,.25,1)}
     .button:hover,.button:focus-visible{transform:translateY(-2px);border-color:var(--accent);background:var(--accent);color:#fff}
     .button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+    @keyframes float{50%{transform:translateY(-6px)}}
+    strong{animation:pop .7s cubic-bezier(.34,1.4,.55,1) both,float 6s ease-in-out .8s infinite}
+    @media (prefers-reduced-motion:reduce){strong{animation:none}}
+    :root[data-motion="off"] strong{animation:none}
   </style>
 </head>
 <body>
