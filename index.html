@@ -500,6 +500,7 @@ html:has(.settings-panel[open]){overflow:hidden}
 .toast-close:hover{opacity:1}
 .toast-close svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .toast-progress{position:absolute;left:0;bottom:0;width:100%;height:3px;background:rgba(255,255,255,.82);transform-origin:left center}
+:root[data-theme="light"] .toast-progress{background:#111}
 .toast.is-shown .toast-progress{animation:toast-drain var(--toast-duration,3500ms) linear forwards}
 @keyframes toast-drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.toast,.toast.is-shown{transition:opacity .15s ease}.toast.is-shown .toast-progress{animation-duration:0s}}
@@ -1271,6 +1272,7 @@ function finishContact(result, values) {
     status.textContent = '✓ ' + t('sent');
     status.classList.add('is-sent');
     form.reset();
+    showToast('✓ ' + t('sent'), false, 3600);
   } else {
     showContactError(status, values, result.error || 'Please try again.');
   }
@@ -1380,9 +1382,10 @@ $('#contactForm')?.addEventListener('submit', (event) => {
     pendingContactToken = null;
     button.disabled = false;
     showContactError(status, values, 'The email service did not respond in time.');
-  }, 20000);
+  }, 70000);
 
   // POST the private message in the hidden iframe; poll separately for status.
+  // Allow enough time for the JSONP polling loop before showing a timeout error.
   HTMLFormElement.prototype.submit.call(form);
   pollContactResult(token, values);
 });
