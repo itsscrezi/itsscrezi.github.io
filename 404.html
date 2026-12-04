@@ -7,41 +7,58 @@
   <meta name="robots" content="noindex">
   <title>404 — CREZI</title>
   <script>try{var th=localStorage.getItem('crezi-theme');if(th)document.documentElement.dataset.theme=th;}catch(e){}</script>
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/site-refresh.css">
-  <link rel="stylesheet" href="/ui-fixes.css">
   <style>
-    .error-page{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto}
-    .error-main{width:min(900px,calc(100% - 40px));margin:auto;padding:80px 0}
-    .error-main strong{display:block;color:var(--accent);font:700 clamp(6rem,24vw,16rem)/.78 "Space Grotesk",Arial,sans-serif;letter-spacing:-.12em}
-    .error-main h1{margin:28px 0 0;font:700 clamp(2rem,6vw,4rem)/1 "Space Grotesk",Arial,sans-serif;letter-spacing:-.08em;text-transform:uppercase}
-    .error-main p{max-width:480px;color:var(--muted)}
-    .error-main .button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-    .page-tag{justify-self:end;color:var(--muted);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+    @font-face{font-family:'DM Sans';font-weight:400 700;font-display:swap;src:url(/dm-sans.woff2) format('woff2')}
+    @font-face{font-family:'Space Grotesk';font-weight:400 700;font-display:swap;src:url(/space-grotesk.woff2) format('woff2')}
+    :root{--bg:#0b0b0b;--text:#f7f3f0;--muted:#b5ada6;--line:rgba(255,255,255,.12);--accent:#df2a2a}
+    :root[data-theme="light"]{--bg:#f5f1ec;--text:#121212;--muted:#5f5a56;--line:rgba(17,17,17,.14);--accent:#c51f26}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg);color:var(--text);font-family:"DM Sans",Arial,sans-serif;line-height:1.5}
+    a{color:inherit;text-decoration:none}
+    header,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:22px clamp(20px,4vw,76px);color:var(--muted);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+    header{border-bottom:1px solid var(--line)}
+    footer{border-top:1px solid var(--line)}
+    .wordmark{color:var(--text);font:700 2rem/1 "Space Grotesk",Arial,sans-serif;letter-spacing:-.1em}
+    .wordmark span{color:var(--accent)}
+    main{width:min(900px,calc(100% - 40px));margin:auto;padding:60px 0}
+    strong{display:block;color:var(--accent);font:700 clamp(6rem,24vw,16rem)/.78 "Space Grotesk",Arial,sans-serif;letter-spacing:-.12em}
+    h1{margin:28px 0 0;font:700 clamp(2rem,6vw,4rem)/1 "Space Grotesk",Arial,sans-serif;letter-spacing:-.08em;text-transform:uppercase}
+    p{max-width:480px;color:var(--muted)}
+    .button{display:inline-flex;align-items:center;gap:16px;min-height:50px;margin-top:16px;padding:12px 20px;border:1px solid var(--text);background:var(--text);color:var(--bg);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;transition:transform .5s cubic-bezier(.22,.7,.25,1)}
+    .button:hover,.button:focus-visible{transform:translateY(-2px);border-color:var(--accent);background:var(--accent);color:#fff}
+    .button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   </style>
 </head>
-<body class="error-page">
-  <header class="site-header"><a class="wordmark" href="/">CREZI<span>.</span></a><span></span><span class="page-tag">404</span></header>
-  <main class="error-main">
+<body>
+  <header><a class="wordmark" href="/">CREZI<span>.</span></a><span>404</span></header>
+  <main>
     <strong>404</strong>
     <h1 data-t="title">Page not found.</h1>
     <p data-t="text">This page isn’t here. Check the address or go back to the homepage.</p>
     <a class="button" href="/"><span data-t="button">Back to home</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></a>
   </main>
-  <footer class="site-footer"><div class="section-shell footer-inner"><span>© CREZI</span><a href="mailto:itsscrezi@gmail.com">itsscrezi@gmail.com</a></div></footer>
+  <footer><span>© CREZI</span><a href="mailto:itsscrezi@gmail.com">itsscrezi@gmail.com</a></footer>
   <script>
     var L = {
-      en:{title:'Page not found.',text:'This page isn’t here. Check the address or go back to the homepage.',button:'Back to home'},
-      nl:{title:'Pagina niet gevonden.',text:'Deze pagina bestaat niet. Controleer het adres of ga terug naar de homepage.',button:'Terug naar home'},
-      fr:{title:'Page introuvable.',text:'Cette page n’existe pas. Vérifiez l’adresse ou retournez à l’accueil.',button:'Retour à l’accueil'},
-      sq:{title:'Faqja nuk u gjet.',text:'Kjo faqe nuk ekziston. Kontrollo adresën ose kthehu te kreu.',button:'Kthehu te kreu'},
-      de:{title:'Seite nicht gefunden.',text:'Diese Seite gibt es nicht. Prüfe die Adresse oder gehe zurück zur Startseite.',button:'Zurück zur Startseite'}
+      en:{title:'Page not found.',text:'This page isn’t here. Check the address or go back to the homepage.',button:'Back to home',offTitle:'No internet.',offText:'Check your connection and try again.',retry:'Try again'},
+      nl:{title:'Pagina niet gevonden.',text:'Deze pagina bestaat niet. Controleer het adres of ga terug naar de homepage.',button:'Terug naar home',offTitle:'Geen internet.',offText:'Controleer je verbinding en probeer opnieuw.',retry:'Opnieuw proberen'},
+      fr:{title:'Page introuvable.',text:'Cette page n’existe pas. Vérifiez l’adresse ou retournez à l’accueil.',button:'Retour à l’accueil',offTitle:'Pas d’internet.',offText:'Vérifiez votre connexion et réessayez.',retry:'Réessayer'},
+      sq:{title:'Faqja nuk u gjet.',text:'Kjo faqe nuk ekziston. Kontrollo adresën ose kthehu te kreu.',button:'Kthehu te kreu',offTitle:'Nuk ka internet.',offText:'Kontrollo lidhjen dhe provo përsëri.',retry:'Provo përsëri'},
+      de:{title:'Seite nicht gefunden.',text:'Diese Seite gibt es nicht. Prüfe die Adresse oder gehe zurück zur Startseite.',button:'Zurück zur Startseite',offTitle:'Kein Internet.',offText:'Prüfe deine Verbindung und versuch es noch einmal.',retry:'Erneut versuchen'}
     };
     var lang = 'en';
     try { lang = localStorage.getItem('crezi-language') || 'en'; } catch (e) {}
     if (!L[lang]) lang = 'en';
     document.documentElement.lang = lang;
-    document.querySelectorAll('[data-t]').forEach(function (n) { n.textContent = L[lang][n.getAttribute('data-t')]; });
+    function paint() {
+      var off = !navigator.onLine, w = L[lang];
+      var words = { title: off ? w.offTitle : w.title, text: off ? w.offText : w.text, button: off ? w.retry : w.button };
+      document.querySelectorAll('[data-t]').forEach(function (n) { n.textContent = words[n.getAttribute('data-t')]; });
+    }
+    document.querySelector('.button').addEventListener('click', function (e) { if (!navigator.onLine) { e.preventDefault(); location.reload(); } });
+    addEventListener('online', function () { location.reload(); });
+    addEventListener('offline', paint);
+    paint();
   </script>
 </body>
 </html>
