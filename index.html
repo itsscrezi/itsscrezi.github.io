@@ -1278,12 +1278,11 @@ function finishContact(result, values) {
   }
 }
 
-// Apps Script HTMLService uses a nested iframe, so postMessage from its
-// response is not a reliable way to reach this website. Poll a JSONP endpoint.
+// Fallback only: if the direct answer from the POST can't be read, poll a JSONP endpoint.
 function pollContactResult(token, values, attempt = 0) {
   if (pendingContactToken !== token) return;
 
-  if (attempt >= 55) {
+  if (attempt >= 25) {
     pendingContactToken = null;
     clearTimeout(contactTimeout);
     contactTimeout = null;
@@ -1363,18 +1362,6 @@ $('#contactForm')?.addEventListener('submit', (event) => {
   else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
   pendingContactToken = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 
-  let tokenField = form.querySelector('input[name="token"]');
-  if (!tokenField) {
-    tokenField = document.createElement('input');
-    tokenField.type = 'hidden';
-    tokenField.name = 'token';
-    form.appendChild(tokenField);
-  }
-  tokenField.value = pendingContactToken;
-  form.method = 'POST';
-  form.action = CREZI_EMAIL_ENDPOINT;
-  form.target = 'creziEmailFrame';
-
   const token = pendingContactToken;
   clearTimeout(contactTimeout);
   contactTimeout = setTimeout(() => {
@@ -1382,12 +1369,26 @@ $('#contactForm')?.addEventListener('submit', (event) => {
     pendingContactToken = null;
     button.disabled = false;
     showContactError(status, values, 'The email service did not respond in time.');
-  }, 70000);
+  }, 35000);
 
-  // POST the private message in the hidden iframe; poll separately for status.
-  // Allow enough time for the JSONP polling loop before showing a timeout error.
-  HTMLFormElement.prototype.submit.call(form);
-  pollContactResult(token, values);
+  // Send with fetch and read the answer straight from the POST (1-3 seconds).
+  // If that answer can't be read, fall back to polling for the result.
+  fetch(CREZI_EMAIL_ENDPOINT, {
+    method: 'POST',
+    body: new URLSearchParams({
+      name: values.name,
+      email: values.email,
+      topic: values.topic,
+      message: values.message,
+      website: String(data.get('website') || ''),
+      token
+    })
+  })
+    .then((r) => r.json())
+    .then((res) => finishContact({ token, ok: !!res.ok, error: res.error }, values))
+    .catch(() => {
+      if (pendingContactToken === token) pollContactResult(token, values);
+    });
 });
 
 /* ---------- Beats: every audio file in the "beats" folder of the repo shows up by itself ---------- */
@@ -1644,6 +1645,6 @@ if (!navigator.onLine) showOops('offline');
   </script>
   <div id="pageEnd"></div>
   <script>(function(){var d=0;function go(){if(d)return;d=1;var l=document.createElement("style");l.textContent="@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(dm-sans.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400 700;font-display:swap;src:url(space-grotesk.woff2) format('woff2')}";document.head.appendChild(l);var g=document.createElement("script");g.async=1;g.setAttribute("data-goatcounter","https://itsscrezi.goatcounter.com/count");g.src="https://gc.zgo.at/count.js";document.body.appendChild(g)}addEventListener("load",function(){try{new PerformanceObserver(function(){setTimeout(go,400)}).observe({type:"largest-contentful-paint",buffered:true})}catch(e){}setTimeout(go,2500)})})()</script>
-  <noscript><style>@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(dm-sans.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400 700;font-display:swap;src:url(space-grotesk.woff2) format('woff2')}</style></noscript>
+  <noscript><style>@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(dm-sans.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400 700;font-display:swap;src:url(space-grotesk.woff2) format('woff2')}</noscript>
 </body>
 </html>
