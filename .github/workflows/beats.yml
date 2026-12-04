@@ -1,0 +1,29 @@
+name: Beat info
+on:
+  push:
+    branches: [main]
+    paths: ['beats/**', 'scripts/beats.py', '.github/workflows/beats.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: beat-info
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: python scripts/beats.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add beats/info.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update beat info"
+          git pull --rebase
+          git push
