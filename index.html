@@ -492,9 +492,17 @@ html:has(.settings-panel[open]){overflow:hidden}
 }
 #musicPager{margin-top:14px}
 #musicPager span{min-width:8ch;text-align:center;font-variant-numeric:tabular-nums}
-.toast{position:fixed;z-index:200;left:50%;bottom:24px;width:max-content;max-width:calc(100% - 32px);padding:14px 22px;background:#15803d;color:#fff;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 14px 34px rgba(0,0,0,.3);opacity:0;visibility:hidden;transform:translate(-50%,14px) scale(.96);transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.4,.55,1),visibility 0s .3s;pointer-events:none}
-.toast.is-shown{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.4,.55,1),visibility 0s}
+.toast{position:fixed;z-index:200;left:50%;bottom:24px;width:max-content;max-width:calc(100% - 32px);min-height:48px;padding:13px 42px 16px 18px;display:flex;align-items:center;background:#15803d;color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 14px 34px rgba(0,0,0,.3);opacity:0;visibility:hidden;transform:translate(-50%,14px) scale(.96);transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.4,.55,1),visibility 0s .3s;pointer-events:none;overflow:hidden;border-radius:3px}
+.toast.is-shown{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.4,.55,1),visibility 0s;pointer-events:auto}
 .toast.is-error{background:#b42318}
+.toast-message{display:block;line-height:1.45}
+.toast-close{position:absolute;top:7px;right:7px;width:25px;height:25px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:inherit;opacity:.85;cursor:pointer}
+.toast-close:hover{opacity:1}
+.toast-close svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.toast-progress{position:absolute;left:0;bottom:0;width:100%;height:3px;background:rgba(255,255,255,.82);transform-origin:left center}
+.toast.is-shown .toast-progress{animation:toast-drain var(--toast-duration,3500ms) linear forwards}
+@keyframes toast-drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.toast,.toast.is-shown{transition:opacity .15s ease}.toast.is-shown .toast-progress{animation-duration:0s}}
 .oops,.oops::backdrop{background:#0b0b0b;backdrop-filter:none;-webkit-backdrop-filter:none}
 .oops{color:#f7f3f0}
 :root[data-theme="light"] .oops,:root[data-theme="light"] .oops::backdrop{background:#f5f1ec}
@@ -624,7 +632,13 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
     </div>
   </dialog>
   <dialog class="oops" id="oops" aria-labelledby="oopsTitle"><div class="oops-head"><span class="wordmark">CREZI<span>.</span></span><span>404</span></div><div class="oops-main"><strong>404</strong><h2 id="oopsTitle"></h2><p id="oopsText"></p><button class="button" id="oopsButton" type="button" data-i18n="retry">Try again</button></div><div class="oops-head oops-foot"><span>© CREZI</span><a href="mailto:itsscrezi@gmail.com">itsscrezi@gmail.com</a></div></dialog>
-  <div class="toast" id="toast" role="status"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-message" id="toastMessage"></span>
+    <button class="toast-close" id="toastClose" type="button" aria-label="Dismiss notification" title="Dismiss">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"></path></svg>
+    </button>
+    <span class="toast-progress" id="toastProgress" aria-hidden="true"></span>
+  </div>
 <main id="main">
     <section class="hero section-shell" id="home">
       <div class="hero-copy"><h1>CREZI</h1><p data-i18n="tagline">Independent Albanian producer and artist.</p></div>
@@ -1237,14 +1251,7 @@ function showContactFallback(status, values, detail = '') {
 
 function showContactError(status, values, detail = '') {
   showContactFallback(status, values, detail);
-  const toast = $('#toast');
-  if (!toast) return;
-  toast.textContent = 'OOPS — COULDN’T SEND IT. PLEASE TRY AGAIN LATER.';
-  toast.classList.add('is-error', 'is-shown');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('is-shown', 'is-error');
-  }, 3500);
+  showToast('Couldn’t send, try again later.', true, 3600);
 }
 
 function finishContact(result, values) {
@@ -1594,18 +1601,35 @@ pcSwitch.addEventListener('click', () => {
   viewport.content = on ? 'width=1180' : 'width=device-width, initial-scale=1';
 });
 let settingsBefore = '', toastTimer;
+function hideToast() {
+  const toast = $('#toast');
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.classList.remove('is-shown', 'is-error');
+}
+function showToast(message, isError = false, duration = 2600) {
+  const toast = $('#toast');
+  const messageNode = $('#toastMessage');
+  const progress = $('#toastProgress');
+  if (!toast || !messageNode || !progress) return;
+  clearTimeout(toastTimer);
+  messageNode.textContent = message;
+  toast.classList.toggle('is-error', isError);
+  toast.style.setProperty('--toast-duration', duration + 'ms');
+  progress.style.animation = 'none';
+  void progress.offsetWidth;
+  progress.style.animation = '';
+  toast.classList.add('is-shown');
+  toastTimer = setTimeout(hideToast, duration);
+}
+$('#toastClose')?.addEventListener('click', hideToast);
 settingsButton.addEventListener('click', () => { settingsBefore = settingsNow(); });
 panel.addEventListener('close', () => {
   // the theme can still be cross-fading, so look one moment later
   setTimeout(() => {
     if (oops.open || settingsNow() === settingsBefore) return;
-    const toast = $('#toast');
-    toast.textContent = '✓ ' + t('saved');
-    toast.classList.remove('is-error');
-    toast.classList.add('is-shown');
+    showToast('✓ ' + t('saved'), false, 2600);
     pop(660);
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('is-shown'), 2200);
   }, 60);
 });
 
