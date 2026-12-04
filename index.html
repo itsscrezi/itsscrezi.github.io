@@ -750,11 +750,11 @@ window.CREZI_CONTENT = {
 };
 (function () {
   var add = {
-    en: { genre: 'Genre', newOnly: 'Only new', approx: 'Approx.', noMatch: 'No beats match this filter.', noGenres: 'Filters appear once beats have a genre, a BPM or the New tag.' },
-    nl: { genre: 'Genre', newOnly: 'Alleen nieuw', approx: 'Ca.', noMatch: 'Geen beats gevonden met dit filter.', noGenres: 'Filters verschijnen zodra beats een genre, BPM of de tag Nieuw hebben.' },
-    fr: { genre: 'Genre', newOnly: 'Seulement les nouveaux', approx: 'Env.', noMatch: 'Aucun beat ne correspond à ce filtre.', noGenres: 'Les filtres apparaissent dès que les beats ont un genre, un BPM ou le tag Nouveau.' },
-    sq: { genre: 'Zhanri', newOnly: 'Vetëm të rejat', approx: 'Rreth', noMatch: 'Asnjë beat nuk përputhet me këtë filtër.', noGenres: 'Filtrat shfaqen sapo beats të kenë zhanër, BPM ose etiketën E re.' },
-    de: { genre: 'Genre', newOnly: 'Nur neue', approx: 'Ca.', noMatch: 'Kein Beat passt zu diesem Filter.', noGenres: 'Filter erscheinen, sobald Beats ein Genre, einen BPM-Wert oder das Label Neu haben.' }
+    en: { genre: 'Genre', newOnly: 'Only new', approx: '≈', noMatch: 'No beats match this filter.', noGenres: 'Filters appear once beats have a genre, a BPM or the New tag.' },
+    nl: { genre: 'Genre', newOnly: 'Alleen nieuw', approx: '≈', noMatch: 'Geen beats gevonden met dit filter.', noGenres: 'Filters verschijnen zodra beats een genre, BPM of de tag Nieuw hebben.' },
+    fr: { genre: 'Genre', newOnly: 'Seulement les nouveaux', approx: '≈', noMatch: 'Aucun beat ne correspond à ce filtre.', noGenres: 'Les filtres apparaissent dès que les beats ont un genre, un BPM ou le tag Nouveau.' },
+    sq: { genre: 'Zhanri', newOnly: 'Vetëm të rejat', approx: '≈', noMatch: 'Asnjë beat nuk përputhet me këtë filtër.', noGenres: 'Filtrat shfaqen sapo beats të kenë zhanër, BPM ose etiketën E re.' },
+    de: { genre: 'Genre', newOnly: 'Nur neue', approx: '≈', noMatch: 'Kein Beat passt zu diesem Filter.', noGenres: 'Filter erscheinen, sobald Beats ein Genre, einen BPM-Wert oder das Label Neu haben.' }
   };
   Object.keys(add).forEach(function (k) { Object.assign(window.CREZI_CONTENT.translations[k], add[k]); });
 })();
@@ -1413,7 +1413,7 @@ function beatCard(entry) {
     const list = [];
     if (info.isNew) list.push(['tag-new', t('newTag'), 'newTag']);
     if (info.genre) list.push(['', info.genre]);
-    if (info.bpm) list.push(['', info.approx ? `${t('approx')} ${info.bpm} BPM` : `${info.bpm} BPM`]);
+    if (info.bpm) list.push(['', info.approx ? `${t('approx')}${info.bpm} BPM` : `${info.bpm} BPM`]);
     tags.replaceChildren(...list.map(([cls, text, i18n]) => { const s = document.createElement('span'); if (cls) s.className = cls; if (i18n) s.dataset.i18n = i18n; s.textContent = text; return s; }));
     card.dataset.genre = info.genre || '';
     card.dataset.bpm = info.bpm || '';
