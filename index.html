@@ -702,7 +702,7 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
           <span class="form-spacer" aria-hidden="true"></span>
         </div>
         <label><span data-i18n="message">Message</span><textarea name="message" rows="5" required placeholder="Message" data-i18n-placeholder="message"></textarea></label>
-        <input type="hidden" name="_subject" value="CREZI website enquiry"><input type="hidden" name="_template" value="table">
+        <input class="visually-hidden" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="_subject" value="CREZI website enquiry"><input type="hidden" name="_template" value="table">
         <div class="form-bottom"><p id="formStatus" role="status" aria-live="polite" data-i18n="formNote">Send your message directly to CREZI.</p><button class="button" type="submit" id="submitButton" data-i18n="send">Send</button></div>
       </form>
       <a class="contact-email" href="mailto:itsscrezi@gmail.com">itsscrezi@gmail.com</a>
@@ -746,7 +746,9 @@ window.CREZI_CONTENT = {
     youtube:'https://www.youtube.com/@itsscrezi',
     spotify:'https://open.spotify.com/artist/3qm3DDhWwc61SOjXkeu8eL'
   },
-  formProvider:'https://formsubmit.co/ajax/itsscrezi@gmail.com'
+  formProvider:'https://formsubmit.co/ajax/itsscrezi@gmail.com',
+  // Fill these three in (see the setup steps) to send with your own email design. Empty = old formsubmit way.
+  emailjs:{serviceId:'',templateId:'',publicKey:''}
 };
 (function () {
   var add = {
@@ -1243,9 +1245,22 @@ $('#contactForm')?.addEventListener('submit', async (event) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000); // never stay on "Sending"
   try {
-    const response = await fetch(content.formProvider || 'https://formsubmit.co/ajax/itsscrezi@gmail.com', { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: controller.signal });
-    const result = await response.json().catch(() => null);
-    if (!response.ok || !result || String(result.success) !== 'true') throw new Error('Failed');
+    const ej = content.emailjs || {};
+    if (data.get('website')) { /* a bot filled the hidden field: pretend it worked, send nothing */ }
+    else if (ej.serviceId && ej.templateId && ej.publicKey) {
+      const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
+        body: JSON.stringify({ service_id: ej.serviceId, template_id: ej.templateId, user_id: ej.publicKey, template_params: {
+          name: data.get('name'), email: data.get('email'), topic: data.get('topic'), message: data.get('message'),
+          time: new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+        } })
+      });
+      if (!response.ok) throw new Error('Failed');
+    } else {
+      const response = await fetch(content.formProvider || 'https://formsubmit.co/ajax/itsscrezi@gmail.com', { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: controller.signal });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result || String(result.success) !== 'true') throw new Error('Failed');
+    }
     status.textContent = '✓ ' + t('sent');
     status.classList.add('is-sent');
     form.reset();
@@ -1318,7 +1333,7 @@ function detectTempo(x, sr) {
     const score = (ac[l] + 0.4 * at(2) + 0.25 * at(3) + 0.2 * at(4)) * prior;
     if (score > bestScore) { bestScore = score; best = l; }
   }
-  if (!best || ac[best] / ac[0] < 0.1) return 0;
+  if (!best) return 0;
   const a = ac[best - 1], b = ac[best], c = ac[best + 1], d = a - 2 * b + c;
   const lag = d ? best + 0.5 * (a - c) / d : best;
   let bpm = 60 * fps / lag;
@@ -1327,8 +1342,8 @@ function detectTempo(x, sr) {
   return Math.round(bpm);
 }
 const BPM_RANGES = [[0, 89, '< 90'], [90, 109, '90–109'], [110, 129, '110–129'], [130, 149, '130–149'], [150, 999, '150+']];
-const metaStore = (() => { try { return JSON.parse(safeGet('crezi-beatmeta-v2', '{}')) || {}; } catch { return {}; } })();
-const saveMeta = () => safeSet('crezi-beatmeta-v2', JSON.stringify(metaStore));
+const metaStore = (() => { try { return JSON.parse(safeGet('crezi-beatmeta-v3', '{}')) || {}; } catch { return {}; } })();
+const saveMeta = () => safeSet('crezi-beatmeta-v3', JSON.stringify(metaStore));
 let work = Promise.resolve();
 const queue = (job) => { work = work.then(job).catch(() => {}); };
 
@@ -1382,12 +1397,12 @@ async function readMp3Tags(url) {
 }
 
 // Estimate the tempo from the first ~1 MB of audio. null = could not try, 0 = tried but not sure.
-async function estimateBpm(url, start) {
+async function estimateBpm(url, start, whole) {
   try {
     if (navigator.connection && navigator.connection.saveData) return null;
     const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!Ctx) return null;
-    const response = await fetch(url, { headers: { Range: `bytes=${start}-${start + 1200000 - 1}` } });
+    const response = await fetch(url, whole ? {} : { headers: { Range: `bytes=${start}-${start + 1200000 - 1}` } });
     if (!response.ok) return null;
     const audio = await new Ctx(1, 1, 22050).decodeAudioData(await response.arrayBuffer());
     return detectTempo(audio.getChannelData(0), audio.sampleRate);
@@ -1440,7 +1455,9 @@ function beatCard(entry) {
     if (info.bpm) return;
     const store = metaStore[key] || (metaStore[key] = {});
     if (store.e === undefined) {
-      const found = await estimateBpm(url, (store.m && store.m.start) || 0);
+      const isMp3 = /\.mp3$/i.test(file);
+      if (!isMp3 && entry.size > 15e6) { store.e = 0; saveMeta(); return; } // too big to load only for a tempo
+      const found = await estimateBpm(url, (store.m && store.m.start) || 0, !isMp3);
       if (found === null) { analysed = false; return; }
       store.e = found; saveMeta();
     }
@@ -1535,7 +1552,7 @@ new MutationObserver(() => { beatCards.forEach((card) => card._tags()); if (beat
 async function loadBeats() {
   let list = await fetchJSON(BEATS_API);
   if (Array.isArray(list)) {
-    list = list.filter((item) => /\.(mp3|m4a|wav|ogg)$/i.test(item.name)).map((item) => ({ name: item.name, sha: item.sha || '' }));
+    list = list.filter((item) => /\.(mp3|m4a|wav|ogg)$/i.test(item.name)).map((item) => ({ name: item.name, sha: item.sha || '', size: item.size || 0 }));
     safeSet('crezi-beats', JSON.stringify(list));
   } else {
     try { list = JSON.parse(safeGet('crezi-beats', '[]')).map((item) => typeof item === 'string' ? { name: item, sha: '' } : item); } catch { list = []; }
@@ -1544,6 +1561,7 @@ async function loadBeats() {
   beatCards = list.map((entry) => beatCard(entry));
   beatCards.forEach((card) => queue(async () => { await card._meta(); beatsChanged(); })); // tags of every beat first (small)
   showBeats(0); // then the tempo of the beats on screen
+  beatCards.forEach((card) => queue(() => card._analyse())); // and of all the others, one after another
 }
 // Asks for the list only after the visitor scrolls or taps and gets close, so the first load stays light.
 function watchBeats() {
