@@ -605,6 +605,7 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
 .link-done::after{transform:scaleX(0)}
 .link-box.is-copied .link-done::after{animation:toast-rise 1.8s linear forwards!important}
   /* softer beats */
+#beatFilterPanel .beat-filter-label{margin:4px 0 6px;color:var(--muted);font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
 #beats .carousel-controls button{border-radius:50%}
 #beats .beat-card{border-radius:18px;border-color:transparent;padding:18px;gap:14px;transition:border-color .4s ease,transform .45s cubic-bezier(.34,1.4,.55,1),box-shadow .4s ease}
 #beats .beat-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(0,0,0,.18)}
@@ -669,7 +670,10 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
   <dialog class="settings-panel" id="beatFilterPanel" aria-labelledby="beatFilterHeading">
     <div class="settings-card">
       <div class="settings-head"><h2 id="beatFilterHeading" data-i18n="filter">Filter</h2><button class="icon-button" id="beatFilterClose" type="button" aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+      <h3 class="beat-filter-label">Genre</h3>
       <div class="beat-options" id="beatOptions" role="group" aria-label="Genre"></div>
+      <h3 class="beat-filter-label">BPM</h3>
+      <div class="beat-options" id="beatSpeeds" role="group" aria-label="BPM"></div>
       <button class="settings-done" id="beatFilterDone" type="button" data-i18n="done">Done</button>
     </div>
   </dialog>
@@ -1562,6 +1566,7 @@ function beatCard(entry, info = {}) {
   ['play', 'pause'].forEach((name) => audio.addEventListener(name, state));
   ['timeupdate', 'loadedmetadata'].forEach((name) => audio.addEventListener(name, paint));
   card.dataset.genre = info.genre || '';
+  card.dataset.bpm = info.bpm || '';
   if (info.favorite) { card.classList.add('is-fav'); card.dataset.fav = '1'; }
   return card;
 }
@@ -1570,7 +1575,7 @@ const BEATS_PER_PAGE = 3;
 let beatCards = [], beatPage = 0, beatGenre = '';
 function showBeats(page) {
   const grid = $('#beatGrid');
-  const matches = beatCards.filter((card) => !beatGenre || (beatGenre === FAV_FILTER ? card.dataset.fav : card.dataset.genre === beatGenre));
+  const matches = beatCards.filter((card) => inSpeed(card) && (!beatGenre || (beatGenre === FAV_FILTER ? card.dataset.fav : card.dataset.genre === beatGenre)));
   const pages = Math.max(1, Math.ceil(matches.length / BEATS_PER_PAGE));
   beatPage = Math.max(0, Math.min(page, pages - 1));
   if (playing) { playing.pause(); playing = null; }
@@ -1579,7 +1584,7 @@ function showBeats(page) {
   else {
     const empty = document.createElement('p');
     empty.className = 'beat-empty';
-    empty.textContent = t('noBeats');
+    empty.textContent = t(beatCards.length ? 'noMatch' : 'noBeats');
     grid.replaceChildren(empty);
   }
   $('#beatPager').hidden = pages < 2;
@@ -1591,10 +1596,14 @@ $('#beatPrevious').addEventListener('click', () => showBeats(beatPage - 1));
 $('#beatNext').addEventListener('click', () => showBeats(beatPage + 1));
 
 const FAV_FILTER = '*fav';
-let pendingGenre = '';
+let pendingGenre = '', beatSpeed = '', pendingSpeed = '';
+const BPM_RANGES = { slow: ['< 100', 0, 100], mid: ['100 – 129', 100, 130], fast: ['130+', 130, Infinity] };
+const inSpeed = (card) => !beatSpeed || (Number(card.dataset.bpm) >= BPM_RANGES[beatSpeed][1] && Number(card.dataset.bpm) < BPM_RANGES[beatSpeed][2]);
+const NO_MATCH = { en: 'No beats match this filter.', nl: 'Geen beats voor deze filter.', fr: 'Aucun beat pour ce filtre.', sq: 'Asnjë beat për këtë filtër.', de: 'Keine Beats für diesen Filter.' };
+Object.keys(NO_MATCH).forEach((code) => { if (translations[code]) translations[code].noMatch = NO_MATCH[code]; });
 const FILTER_SAVED = { en: 'Filter applied', nl: 'Filter toegepast', fr: 'Filtre appliqué', sq: 'Filtri u aplikua', de: 'Filter angewendet' };
 Object.keys(FILTER_SAVED).forEach((code) => { if (translations[code]) translations[code].filterSaved = FILTER_SAVED[code]; });
-const markOptions = () => [...$('#beatOptions').children].forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.value === pendingGenre)));
+const markOptions = () => [['#beatOptions', pendingGenre], ['#beatSpeeds', pendingSpeed]].forEach(([box, chosen]) => [...$(box).children].forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.value === chosen))));
 const beatFilterOpen = $('#beatFilterOpen'), beatFilterPanel = $('#beatFilterPanel');
 function buildBeatFilter() {
   const box = $('#beatOptions');
@@ -1612,16 +1621,28 @@ function buildBeatFilter() {
     button.addEventListener('click', () => { pendingGenre = value; markOptions(); });
     return button;
   }));
-  beatFilterOpen.hidden = !(genres.length || favorites.length);
+  $('#beatSpeeds').replaceChildren(...['', ...Object.keys(BPM_RANGES).filter((key) => beatCards.some((card) => Number(card.dataset.bpm) >= BPM_RANGES[key][1] && Number(card.dataset.bpm) < BPM_RANGES[key][2]))].map((value) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'setting-row';
+    button.textContent = value ? BPM_RANGES[value][0] : t('all');
+    if (!value) button.dataset.i18n = 'all';
+    button.dataset.value = value;
+    button.setAttribute('aria-pressed', String(value === beatSpeed));
+    button.addEventListener('click', () => { pendingSpeed = value; markOptions(); });
+    return button;
+  }));
+  beatFilterOpen.hidden = !beatCards.length;
 }
-beatFilterOpen.addEventListener('click', () => { pendingGenre = beatGenre; markOptions(); beatFilterPanel.showModal(); });
+beatFilterOpen.addEventListener('click', () => { pendingGenre = beatGenre; pendingSpeed = beatSpeed; markOptions(); beatFilterPanel.showModal(); });
 $('#beatFilterClose').addEventListener('click', () => beatFilterPanel.close());
 // Only Done saves the choice; the cross, Escape and a tap outside leave the list as it was.
 $('#beatFilterDone').addEventListener('click', () => {
   beatFilterPanel.close();
-  if (pendingGenre === beatGenre) return;
+  if (pendingGenre === beatGenre && pendingSpeed === beatSpeed) return;
   beatGenre = pendingGenre;
-  beatFilterOpen.classList.toggle('is-active', Boolean(beatGenre));
+  beatSpeed = pendingSpeed;
+  beatFilterOpen.classList.toggle('is-active', Boolean(beatGenre || beatSpeed));
   showBeats(0);
   showToast('✓ ' + t('filterSaved'), false, 2600);
   setTimeout(() => pop(660), 180);
