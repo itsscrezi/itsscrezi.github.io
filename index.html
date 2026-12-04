@@ -9,7 +9,7 @@
   <title>CREZI | Albanian Music Producer and Artist</title>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('crezi-theme')||'dark';var m=localStorage.getItem('crezi-motion');if(m)document.documentElement.dataset.motion=m}catch(e){document.documentElement.dataset.theme='dark'}</script>
   <link rel="canonical" href="https://itsscrezi.github.io/">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MusicGroup", "name": "CREZI", "url": "https://itsscrezi.github.io/", "image": "https://itsscrezi.github.io/crezi-preview.jpg", "description": "Independent Albanian music producer and artist.", "sameAs": ["https://www.instagram.com/itsscrezi/", "https://www.tiktok.com/@itsscrezi", "https://www.youtube.com/@itsscrezi", "https://open.spotify.com/artist/3qm3DDhWwc61SOjXkeu8eL"]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "CREZI", "alternateName": ["CREZI Music", "itsscrezi"], "url": "https://itsscrezi.github.io/"}, {"@type": "MusicGroup", "name": "CREZI", "url": "https://itsscrezi.github.io/", "image": "https://itsscrezi.github.io/crezi-preview.jpg", "description": "Independent Albanian music producer and artist.", "sameAs": ["https://www.instagram.com/itsscrezi/", "https://www.tiktok.com/@itsscrezi", "https://www.youtube.com/@itsscrezi", "https://open.spotify.com/artist/3qm3DDhWwc61SOjXkeu8eL"]}]}</script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CREZI">
   <meta property="og:title" content="CREZI | Albanian Music Producer and Artist">
@@ -25,7 +25,10 @@
   <meta name="twitter:description" content="Listen to CREZI’s releases and beat previews, or get in touch for beats and collaborations.">
   <meta name="twitter:image" content="https://itsscrezi.github.io/crezi-preview.jpg">
   <link rel="preload" as="image" href="assets/photos/portrait.webp" type="image/webp" fetchpriority="high">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23df2929'/%3E%3C/svg%3E" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" href="/favicon-96.png" sizes="96x96">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
   <style>
 /* ===== PART 1: base (old styles.css, unused rules removed, @import removed) ===== */
 :root{--bg:#f2efe9;--bg-strong:#e9e1d9;--surface:#ffffff;--text:#121212;--muted:#5d5a56;--line:rgba(18,18,18,.12);--accent:#d81d1d;--accent-strong:#b51212;--accent-soft:rgba(216,29,29,.12);--header:rgba(242,239,233,.88);--shadow:0 28px 70px rgba(18,18,18,.08)}
@@ -707,7 +710,7 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
           <span class="form-spacer" aria-hidden="true"></span>
         </div>
         <label><span data-i18n="message">Message</span><textarea name="message" rows="5" required placeholder="Message" data-i18n-placeholder="message"></textarea></label>
-        <input class="visually-hidden" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="_subject" value="CREZI website enquiry"><input type="hidden" name="_template" value="table">
+        <input class="visually-hidden" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="_subject" value="CREZI website enquiry"><input type="hidden" name="_template" value="box"><input type="hidden" name="_captcha" value="false">
         <div class="form-bottom"><p id="formStatus" role="status" aria-live="polite" data-i18n="formNote">Send your message directly to CREZI.</p><button class="button" type="submit" id="submitButton" data-i18n="send">Send</button></div>
       </form>
       <a class="contact-email" href="mailto:itsscrezi@gmail.com">itsscrezi@gmail.com</a>
@@ -753,7 +756,10 @@ window.CREZI_CONTENT = {
   },
   formProvider:'https://formsubmit.co/ajax/itsscrezi@gmail.com',
   // Fill these three in (see the setup steps) to send with your own email design. Empty = old formsubmit way.
-  emailjs:{serviceId:'',templateId:'',publicKey:''}
+  emailjs:{serviceId:'',templateId:'',publicKey:''},
+  // Your own genre / BPM for a beat, by file name without .mp3. This always wins over the guess. Example:
+  // beatInfo:{ '01':{genre:'Trap', bpm:140}, '02':{genre:'Boom bap'} }
+  beatInfo:{}
 };
 (function () {
   var add = {
@@ -1262,6 +1268,9 @@ $('#contactForm')?.addEventListener('submit', async (event) => {
       });
       if (!response.ok) throw new Error('Failed');
     } else {
+      data.set('_subject', `${data.get('topic')} from ${data.get('name')} | CREZI`);
+      data.set('_replyto', data.get('email'));
+      data.delete('website');
       const response = await fetch(content.formProvider || 'https://formsubmit.co/ajax/itsscrezi@gmail.com', { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: controller.signal });
       const result = await response.json().catch(() => null);
       if (!response.ok || !result || String(result.success) !== 'true') throw new Error('Failed');
@@ -1346,9 +1355,34 @@ function detectTempo(x, sr) {
   while (bpm > 180) bpm /= 2;
   return Math.round(bpm);
 }
+/* Rough genre guess from the sound itself (tempo, how much bass, how bright, how long the bass rings).
+   It is only a guess and is always shown with the approx symbol. File name, MP3 tag or beatInfo always win. */
+function guessGenre(x, sr, bpm) {
+  if (!bpm) return '';
+  const kL = 1 - Math.exp(-2 * Math.PI * 150 / sr), kH = 1 - Math.exp(-2 * Math.PI * 4000 / sr), hop = 512;
+  const frames = Math.floor(x.length / hop);
+  if (frames < 100) return '';
+  const lowEnv = new Float32Array(frames);
+  let yl = 0, yh = 0, eT = 0, eL = 0, eH = 0;
+  for (let i = 0; i < frames * hop; i++) {
+    const v = x[i]; yl += kL * (v - yl); yh += kH * (v - yh);
+    const hi = v - yh;
+    eT += v * v; eL += yl * yl; eH += hi * hi; lowEnv[(i / hop) | 0] += yl * yl;
+  }
+  if (eT <= 0) return '';
+  const lowRatio = eL / eT, highRatio = eH / eT;
+  let max = 0; for (let i = 0; i < frames; i++) if (lowEnv[i] > max) max = lowEnv[i];
+  let ring = 0; for (let i = 0; i < frames; i++) if (lowEnv[i] > max * 0.15) ring++;
+  const sustain = ring / frames; // how much of the time the bass is ringing (808s)
+  const heavyBass = lowRatio > 0.45 && sustain > 0.3;
+  if (heavyBass && (bpm >= 120 || bpm <= 90)) return 'Trap';
+  if (bpm <= 100 && highRatio < 0.02) return 'Lo-fi';
+  if (bpm >= 78 && bpm <= 100 && !heavyBass) return 'Boom bap';
+  return '';
+}
 const BPM_RANGES = [[0, 89, '< 90'], [90, 109, '90–109'], [110, 129, '110–129'], [130, 149, '130–149'], [150, 999, '150+']];
-const metaStore = (() => { try { return JSON.parse(safeGet('crezi-beatmeta-v3', '{}')) || {}; } catch { return {}; } })();
-const saveMeta = () => safeSet('crezi-beatmeta-v3', JSON.stringify(metaStore));
+const metaStore = (() => { try { return JSON.parse(safeGet('crezi-beatmeta-v4', '{}')) || {}; } catch { return {}; } })();
+const saveMeta = () => safeSet('crezi-beatmeta-v4', JSON.stringify(metaStore));
 let work = Promise.resolve();
 const queue = (job) => { work = work.then(job).catch(() => {}); };
 
@@ -1410,7 +1444,8 @@ async function estimateBpm(url, start, whole) {
     const response = await fetch(url, whole ? {} : { headers: { Range: `bytes=${start}-${start + 1200000 - 1}` } });
     if (!response.ok) return null;
     const audio = await new Ctx(1, 1, 22050).decodeAudioData(await response.arrayBuffer());
-    return detectTempo(audio.getChannelData(0), audio.sampleRate);
+    const data = audio.getChannelData(0), bpm = detectTempo(data, audio.sampleRate);
+    return { bpm, genre: guessGenre(data, audio.sampleRate, bpm) };
   } catch { return null; }
 }
 
@@ -1418,6 +1453,10 @@ let playing = null;
 function beatCard(entry) {
   const file = entry.name, key = file + ':' + (entry.sha || '');
   const info = readName(file);
+  const manual = (content.beatInfo || {})[file.replace(/\.[^.]+$/, '')] || {}; // your own list in beatInfo always wins
+  if (manual.title) info.title = manual.title;
+  if (manual.genre) info.genre = canonGenre(manual.genre) || manual.genre;
+  if (manual.bpm) info.bpm = Number(manual.bpm);
   const url = 'beats/' + encodeURIComponent(file);
   const card = document.createElement('article');
   card.className = 'beat-card';
@@ -1432,7 +1471,7 @@ function beatCard(entry) {
   const showTags = () => {
     const list = [];
     if (info.isNew) list.push(['tag-new', t('newTag'), 'newTag']);
-    if (info.genre) list.push(['', info.genre]);
+    if (info.genre) list.push(['', info.genreApprox ? `${t('approx')} ${info.genre}` : info.genre]);
     if (info.bpm) list.push(['', info.approx ? `${t('approx')}${info.bpm} BPM` : `${info.bpm} BPM`]);
     tags.replaceChildren(...list.map(([cls, text, i18n]) => { const s = document.createElement('span'); if (cls) s.className = cls; if (i18n) s.dataset.i18n = i18n; s.textContent = text; return s; }));
     card.dataset.genre = info.genre || '';
@@ -1457,16 +1496,19 @@ function beatCard(entry) {
     if (analysed) return;
     analysed = true;
     await card._meta();
-    if (info.bpm) return;
+    if (info.bpm && info.genre) return;
     const store = metaStore[key] || (metaStore[key] = {});
-    if (store.e === undefined) {
+    if (store.e === undefined || store.g === undefined) {
       const isMp3 = /\.mp3$/i.test(file);
-      if (!isMp3 && entry.size > 15e6) { store.e = 0; saveMeta(); return; } // too big to load only for a tempo
+      if (!isMp3 && entry.size > 15e6) { store.e = 0; store.g = ''; saveMeta(); return; } // too big to load only for a tempo
       const found = await estimateBpm(url, (store.m && store.m.start) || 0, !isMp3);
       if (found === null) { analysed = false; return; }
-      store.e = found; saveMeta();
+      store.e = found.bpm; store.g = found.genre; saveMeta();
     }
-    if (store.e) { info.bpm = store.e; info.approx = true; showTags(); beatsChanged(); }
+    let changed = false;
+    if (!info.bpm && store.e) { info.bpm = store.e; info.approx = true; changed = true; }
+    if (!info.genre && store.g) { info.genre = store.g; info.genreApprox = true; changed = true; }
+    if (changed) { showTags(); beatsChanged(); }
   };
   const state = () => { const on = !audio.paused; button.innerHTML = on ? ICON_PAUSE : ICON_PLAY; button.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${info.title}`); card.classList.toggle('is-playing', on); };
   const paint = () => { const part = audio.duration ? Math.min(1, audio.currentTime / limit()) : 0; line.value = Math.round(part * 1000); line.style.setProperty('--done', part * 100 + '%'); time.textContent = clock(audio.currentTime || (audio.duration ? limit() : NaN));
@@ -1478,6 +1520,9 @@ function beatCard(entry) {
     playing = audio;
     error.hidden = true;
     const failed = () => { error.textContent = t('beatError'); error.hidden = false; audio.removeAttribute('src'); state(); };
+    if ('mediaSession' in navigator && window.MediaMetadata) { // lock screen / notification player on phones
+      navigator.mediaSession.metadata = new MediaMetadata({ title: info.title, artist: 'CREZI', album: 'Beats', artwork: [{ src: '/favicon-96.png', sizes: '96x96', type: 'image/png' }, { src: '/favicon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/favicon-512.png', sizes: '512x512', type: 'image/png' }] });
+    }
     audio.play().catch((first) => {
       if (first.name === 'AbortError') return;
       // Second route: straight from GitHub, for a beat the website has not published yet.
