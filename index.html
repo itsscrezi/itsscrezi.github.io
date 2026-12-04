@@ -605,6 +605,11 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
 .link-done::after{transform:scaleX(0)}
 .link-box.is-copied .link-done::after{animation:toast-rise 1.8s linear forwards!important}
   /* softer beats */
+#beats .beat-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#beats .beat-actions button{padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--text);font:inherit;font-size:.78rem;cursor:pointer;transition:border-color .25s ease,transform .35s cubic-bezier(.34,1.5,.55,1)}
+#beats .beat-actions button:hover,#beats .beat-actions button:focus-visible{border-color:var(--accent)}
+#beats .beat-actions button:active{transform:scale(.95)}
+#beats .beat-card.is-linked{border-color:#c81e1e}
 #beatFilterPanel .beat-filter-label{margin:4px 0 6px;color:var(--muted);font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
 #beats .carousel-controls button{border-radius:50%}
 #beats .beat-card{border-radius:18px;border-color:transparent;padding:18px;gap:14px;transition:border-color .4s ease,transform .45s cubic-bezier(.34,1.4,.55,1),box-shadow .4s ease}
@@ -670,7 +675,7 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
   <dialog class="settings-panel" id="beatFilterPanel" aria-labelledby="beatFilterHeading">
     <div class="settings-card">
       <div class="settings-head"><h2 id="beatFilterHeading" data-i18n="filter">Filter</h2><button class="icon-button" id="beatFilterClose" type="button" aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
-      <h3 class="beat-filter-label">Genre</h3>
+      <h3 class="beat-filter-label" data-i18n="genre">Genre</h3>
       <div class="beat-options" id="beatOptions" role="group" aria-label="Genre"></div>
       <h3 class="beat-filter-label">BPM</h3>
       <div class="beat-options" id="beatSpeeds" role="group" aria-label="BPM"></div>
@@ -697,7 +702,7 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
   <dialog class="oops" id="oops" aria-labelledby="oopsTitle"><div class="oops-head"><span class="wordmark">CREZI<span>.</span></span><span>404</span></div><div class="oops-main"><strong>404</strong><h2 id="oopsTitle"></h2><p id="oopsText"></p><button class="button" id="oopsButton" type="button" data-i18n="retry">Try again</button></div><div class="oops-head oops-foot"><span>© CREZI</span><a href="mailto:itsscrezi@gmail.com">itsscrezi@gmail.com</a></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span class="toast-message" id="toastMessage"></span>
-    <button class="toast-close" id="toastClose" type="button" aria-label="Dismiss notification" title="Dismiss">
+    <button class="toast-close" id="toastClose" type="button" aria-label="Dismiss notification" data-i18n-aria="dismiss">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"></path></svg>
     </button>
     <span class="toast-progress" id="toastProgress" aria-hidden="true"></span>
@@ -1283,7 +1288,7 @@ function setMenu(open) {
   if (!menu || !menuButton) return;
   menu.hidden = !open;
   menuButton.setAttribute('aria-expanded', String(open));
-  menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  menuButton.setAttribute('aria-label', t(open ? 'closeMenu' : 'openMenu'));
 }
 menuButton?.addEventListener('click', () => setMenu(menu.hidden));
 menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
@@ -1338,15 +1343,15 @@ function showContactFallback(status, values, detail = '') {
 
 function showContactError(status, values, detail = '') {
   showContactFallback(status, values, detail);
-  showToast('Couldn’t send, try again later.', true, 3600);
+  showToast(t('noSend'), true, 3600);
 }
 
 // A failed fetch response does not prove that Apps Script failed to send the email.
 // Google may process the POST successfully while the browser cannot read its response.
 function showContactUnconfirmed(status) {
   stopSending();
-  status.textContent = 'No answer received. Please check your connection, or email CREZI directly.';
-  showToast('No answer received.', true, 4000);
+  status.textContent = t('noAnswerLong');
+  showToast(t('noAnswer'), true, 4000);
 }
 
 function finishContact(result, values) {
@@ -1369,7 +1374,7 @@ function finishContact(result, values) {
     form.reset();
     showToast('✓ ' + t('sent'), false, 3600);
   } else {
-    showContactError(status, values, result.error || 'Please try again.');
+    showContactError(status, values, result.error || t('tryAgain'));
   }
 }
 
@@ -1494,6 +1499,10 @@ $('#contactForm')?.addEventListener('submit', (event) => {
     .catch(() => finishContact({ token, ok: false, error: 'No connection.' }, values));
 });
 
+/* Extra translations */
+const EXTRA_TEXT = {"en": {"genre": "Genre", "request": "Request this beat", "shareBeat": "Share", "requestText": "Hi CREZI, I’m interested in beat", "playBeat": "Play", "pauseBeat": "Pause", "timeline": "Timeline", "openMenu": "Open menu", "closeMenu": "Close menu", "dismiss": "Dismiss notification", "noSend": "Couldn’t send, try again later.", "noAnswer": "No answer received.", "noAnswerLong": "No answer received. Please check your connection, or email CREZI directly.", "tryAgain": "Please try again."}, "nl": {"genre": "Genre", "request": "Vraag deze beat aan", "shareBeat": "Delen", "requestText": "Hallo CREZI, ik heb interesse in beat", "playBeat": "Afspelen", "pauseBeat": "Pauzeren", "timeline": "Tijdlijn", "openMenu": "Menu openen", "closeMenu": "Menu sluiten", "dismiss": "Melding sluiten", "noSend": "Versturen mislukt, probeer later opnieuw.", "noAnswer": "Geen antwoord ontvangen.", "noAnswerLong": "Geen antwoord ontvangen. Controleer je verbinding of mail CREZI rechtstreeks.", "tryAgain": "Probeer het opnieuw."}, "fr": {"genre": "Genre", "request": "Demander ce beat", "shareBeat": "Partager", "requestText": "Salut CREZI, je suis intéressé par le beat", "playBeat": "Lire", "pauseBeat": "Pause", "timeline": "Chronologie", "openMenu": "Ouvrir le menu", "closeMenu": "Fermer le menu", "dismiss": "Fermer la notification", "noSend": "Envoi impossible, réessayez plus tard.", "noAnswer": "Aucune réponse reçue.", "noAnswerLong": "Aucune réponse reçue. Vérifiez votre connexion ou écrivez directement à CREZI.", "tryAgain": "Veuillez réessayer."}, "sq": {"genre": "Zhanri", "request": "Kërko këtë beat", "shareBeat": "Shpërndaj", "requestText": "Përshëndetje CREZI, jam i interesuar për beatin", "playBeat": "Luaj", "pauseBeat": "Ndalo", "timeline": "Kohëzgjatja", "openMenu": "Hap menynë", "closeMenu": "Mbyll menynë", "dismiss": "Mbyll njoftimin", "noSend": "Nuk u dërgua, provo më vonë.", "noAnswer": "Nuk erdhi përgjigje.", "noAnswerLong": "Nuk erdhi përgjigje. Kontrollo lidhjen ose dërgo email direkt te CREZI.", "tryAgain": "Provo përsëri."}, "de": {"genre": "Genre", "request": "Diesen Beat anfragen", "shareBeat": "Teilen", "requestText": "Hallo CREZI, ich interessiere mich für den Beat", "playBeat": "Abspielen", "pauseBeat": "Pausieren", "timeline": "Zeitleiste", "openMenu": "Menü öffnen", "closeMenu": "Menü schließen", "dismiss": "Meldung schließen", "noSend": "Senden fehlgeschlagen, versuch es später.", "noAnswer": "Keine Antwort erhalten.", "noAnswerLong": "Keine Antwort erhalten. Prüfe deine Verbindung oder schreib CREZI direkt per E-Mail.", "tryAgain": "Bitte versuch es erneut."}};
+Object.keys(EXTRA_TEXT).forEach((code) => { if (translations[code]) Object.assign(translations[code], EXTRA_TEXT[code]); });
+
 /* ---------- Beats: every audio file in the "beats" folder of the repo shows up by itself ---------- */
 const PREVIEW = 30; // seconds a visitor can hear
 const BEATS_RAW = 'https://raw.githubusercontent.com/itsscrezi/itsscrezi.github.io/main/beats/';
@@ -1523,20 +1532,24 @@ function beatCard(entry, info = {}) {
   const url = 'beats/' + encodeURIComponent(file);
   const card = document.createElement('article');
   card.className = 'beat-card';
-  card.innerHTML = `${info.favorite ? `<span class="beat-fav" data-i18n="favTag">${escapeHTML(t('favTag'))}</span>` : ''}<button type="button" class="beat-play">${ICON_PLAY}</button><div class="beat-body"><h3>${escapeHTML(title)}</h3><div class="beat-tags">${isNew ? `<span class="tag-new" data-i18n="newTag">${escapeHTML(t('newTag'))}</span>` : ''}${info.genre ? `<span>≈ ${escapeHTML(info.genre)}</span>` : ''}${info.bpm ? `<span>≈ ${escapeHTML(info.bpm)} BPM</span>` : ''}</div><div class="beat-line"><input type="range" min="0" max="1000" value="0"><span class="beat-time">0:00</span></div><p class="beat-error" role="status" hidden></p></div>`;
+  card.innerHTML = `${info.favorite ? `<span class="beat-fav" data-i18n="favTag">${escapeHTML(t('favTag'))}</span>` : ''}<button type="button" class="beat-play">${ICON_PLAY}</button><div class="beat-body"><h3>${escapeHTML(title)}</h3><div class="beat-tags">${isNew ? `<span class="tag-new" data-i18n="newTag">${escapeHTML(t('newTag'))}</span>` : ''}${info.genre ? `<span>≈ ${escapeHTML(info.genre)}</span>` : ''}${info.bpm ? `<span>≈ ${escapeHTML(info.bpm)} BPM</span>` : ''}</div><div class="beat-line"><input type="range" min="0" max="1000" value="0"><span class="beat-time">0:00</span></div><div class="beat-actions"><button type="button" class="beat-request" data-i18n="request">${escapeHTML(t('request'))}</button><button type="button" class="beat-share" data-i18n="shareBeat">${escapeHTML(t('shareBeat'))}</button></div><p class="beat-error" role="status" hidden></p></div>`;
   const button = card.querySelector('.beat-play');
   const line = card.querySelector('input');
   const time = card.querySelector('.beat-time');
   const audio = new Audio();
   audio.preload = 'none';
-  button.setAttribute('aria-label', `Play ${title}`);
-  line.setAttribute('aria-label', `Timeline ${title}`);
+  const label = () => {
+    button.setAttribute('aria-label', `${t(audio.paused ? 'playBeat' : 'pauseBeat')} ${title}`);
+    line.setAttribute('aria-label', `${t('timeline')} ${title}`);
+  };
+  label();
+  card.addEventListener('focusin', label);
   const error = card.querySelector('.beat-error');
   const limit = () => Math.min(PREVIEW, audio.duration || PREVIEW);
   const state = () => {
     const on = !audio.paused;
     button.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
-    button.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${title}`);
+    label();
     card.classList.toggle('is-playing', on);
   };
   const paint = () => {
@@ -1566,9 +1579,65 @@ function beatCard(entry, info = {}) {
   ['play', 'pause'].forEach((name) => audio.addEventListener(name, state));
   ['timeupdate', 'loadedmetadata'].forEach((name) => audio.addEventListener(name, paint));
   card.dataset.genre = info.genre || '';
+  card.dataset.key = beatKey(file);
+  card.querySelector('.beat-request').addEventListener('click', () => requestBeat(title));
+  card.querySelector('.beat-share').addEventListener('click', () => shareBeat(beatKey(file), title));
   card.dataset.bpm = info.bpm || '';
   if (info.favorite) { card.classList.add('is-fav'); card.dataset.fav = '1'; }
   return card;
+}
+
+let autoMessage = '';
+function requestBeat(title) {
+  const form = $('#contactForm');
+  const { topic, message, name } = form.elements;
+  topic.value = 'Beat request';
+  topic.dispatchEvent(new Event('change', { bubbles: true }));
+  // A message the visitor already typed is kept.
+  const text = `${t('requestText')} ${title}.`;
+  if (!message.value.trim() || message.value === autoMessage) message.value = text;
+  else if (!message.value.includes(text)) message.value += `\n${text}`;
+  autoMessage = text;
+  name.focus({ preventScroll: true });
+  $('#contact').scrollIntoView({ behavior: document.documentElement.dataset.motion === 'off' ? 'auto' : 'smooth' });
+}
+
+async function shareBeat(key, title) {
+  const url = `${location.origin}${location.pathname}?beat=${encodeURIComponent(key)}`;
+  if (navigator.share) {
+    try { await navigator.share({ title: `CREZI – ${title}`, url }); return; }
+    catch (error) { if (error.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(url); showToast('✓ ' + t('copied'), false, 2600); }
+  catch { showToast(url, false, 8000, true); }
+}
+
+/* A shared link (?beat=06) opens the right page of beats and marks that beat. Older #beat=06 links keep working. */
+let wantedBeat = '';
+const readLinkedBeat = () => {
+  try { return new URLSearchParams(location.search).get('beat') || (location.hash.startsWith('#beat=') ? decodeURIComponent(location.hash.slice(6)) : ''); }
+  catch { return ''; }
+};
+const cleanAddress = () => history.replaceState(history.state, '', location.pathname);
+function openLinkedBeat() {
+  const index = beatCards.findIndex((card) => card.dataset.key === wantedBeat);
+  wantedBeat = '';
+  if (index < 0) return;
+  beatGenre = ''; beatSpeed = '';
+  $('#beatFilterOpen').classList.remove('is-active');
+  showBeats(Math.floor(index / BEATS_PER_PAGE));
+  beatCards.forEach((card, i) => card.classList.toggle('is-linked', i === index));
+  setTimeout(() => beatCards[index].scrollIntoView({ block: 'center' }), 300);
+}
+function startLinkedBeat() {
+  wantedBeat = readLinkedBeat();
+  if (!wantedBeat) return;
+  cleanAddress();
+  if (beatCards.length) { openLinkedBeat(); return; }
+  if (beatsAwake) return;
+  beatsAwake = true;
+  wakeEvents.forEach((name) => removeEventListener(name, wakeBeats));
+  loadBeats();
 }
 
 const BEATS_PER_PAGE = 3;
@@ -1670,6 +1739,7 @@ async function loadBeats() {
   beatCards = list.map((entry) => beatCard(entry, info[beatKey(entry.name)]));
   buildBeatFilter();
   showBeats(0);
+  openLinkedBeat();
 }
 function watchBeats() {
   if (!('IntersectionObserver' in window)) { loadBeats(); return; }
@@ -1823,7 +1893,22 @@ panel.addEventListener('close', () => {
 /* ---------- Start ---------- */
 installLanguagePicker();
 applyLanguage(safeGet('crezi-language', 'en'));
-renderPhotoCarousel();
+addEventListener('hashchange', startLinkedBeat);
+addEventListener('hashchange', startLinkedBeat);
+startLinkedBeat();
+
+/* Menu links scroll to their section without putting # in the address bar. */
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const target = document.getElementById(link.getAttribute('href').slice(1));
+  if (!target) return;
+  event.preventDefault();
+  target.scrollIntoView({ behavior: document.documentElement.dataset.motion === 'off' ? 'auto' : 'smooth' });
+  cleanAddress();
+});
+// Someone arriving on an older /#section link lands there, then the address is tidied.
+addEventListener('load', () => setTimeout(() => { if (location.hash) cleanAddress(); }, 800));renderPhotoCarousel();
 if (!navigator.onLine) showOops('offline');
   </script>
   <div id="pageEnd"></div>
