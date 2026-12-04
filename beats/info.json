@@ -1,0 +1,9 @@
+{
+  "01": { "genre": "", "bpm": null, "favorite": false },
+  "02": { "genre": "Afrobeats", "bpm": null, "favorite": false },
+  "03": { "genre": "Trap", "bpm": null, "favorite": false },
+  "04": { "genre": "Trap", "bpm": null, "favorite": false },
+  "05": { "genre": "Melodic Trap", "bpm": null, "favorite": false },
+  "06": { "genre": "Trap", "bpm": null, "favorite": true },
+  "07": { "genre": "Trap", "bpm": null, "favorite": false }
+}
