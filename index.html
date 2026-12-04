@@ -1234,13 +1234,13 @@ function showContactFallback(status, values, detail = '') {
   status.replaceChildren(t('sendError') + (detail ? ` ${detail}` : '') + ' ', mail);
 }
 
-window.addEventListener('message', (event) => {
-  const result = event.data;
-  if (!result || result.type !== 'crezi-contact-result' || !pendingContactToken || result.token !== pendingContactToken) return;
+function finishContact(result, values) {
+  if (!pendingContactToken || result.token !== pendingContactToken) return;
 
   clearTimeout(contactTimeout);
   contactTimeout = null;
   pendingContactToken = null;
+
   const form = $('#contactForm');
   const button = $('#submitButton');
   const status = $('#formStatus');
@@ -1252,15 +1252,61 @@ window.addEventListener('message', (event) => {
     status.classList.add('is-sent');
     form.reset();
   } else {
-    const data = new FormData(form);
-    showContactFallback(status, {
-      name: String(data.get('name') || '').trim(),
-      email: String(data.get('email') || '').trim(),
-      topic: String(data.get('topic') || '').trim(),
-      message: String(data.get('message') || '').trim()
-    }, result.error || 'Please try again.');
+    showContactFallback(status, values, result.error || 'Please try again.');
   }
-});
+}
+
+// Apps Script HTMLService uses a nested iframe, so postMessage from its
+// response is not a reliable way to reach this website. Poll a JSONP endpoint.
+function pollContactResult(token, values, attempt = 0) {
+  if (pendingContactToken !== token) return;
+
+  if (attempt >= 55) {
+    pendingContactToken = null;
+    clearTimeout(contactTimeout);
+    contactTimeout = null;
+    const button = $('#submitButton');
+    const status = $('#formStatus');
+    if (button) button.disabled = false;
+    if (status) showContactFallback(status, values, 'The email service did not confirm the submission.');
+    return;
+  }
+
+  const callbackName = 'creziContactPoll_' + token + '_' + attempt;
+  const script = document.createElement('script');
+  let settled = false;
+
+  const retry = () => {
+    if (settled) return;
+    settled = true;
+    delete window[callbackName];
+    script.remove();
+    if (pendingContactToken === token) {
+      setTimeout(() => pollContactResult(token, values, attempt + 1), 1100);
+    }
+  };
+
+  window[callbackName] = (response) => {
+    if (settled) return;
+    settled = true;
+    delete window[callbackName];
+    script.remove();
+
+    if (pendingContactToken !== token) return;
+    if (response && response.ready && response.result) {
+      finishContact(response.result, values);
+    } else {
+      setTimeout(() => pollContactResult(token, values, attempt + 1), 1100);
+    }
+  };
+
+  script.onerror = retry;
+  script.src = CREZI_EMAIL_ENDPOINT +
+    '?action=poll&token=' + encodeURIComponent(token) +
+    '&callback=' + encodeURIComponent(callbackName) +
+    '&_=' + Date.now();
+  document.head.appendChild(script);
+}
 
 $('#contactForm')?.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -1279,7 +1325,6 @@ $('#contactForm')?.addEventListener('submit', (event) => {
   };
   if (!values.name || !values.email || !values.topic || !values.message) return;
 
-  // Ignore automated submissions caught by the existing hidden honeypot.
   if (String(data.get('website') || '').trim()) {
     status.textContent = '✓ ' + t('sent');
     status.classList.add('is-sent');
@@ -1308,16 +1353,18 @@ $('#contactForm')?.addEventListener('submit', (event) => {
   form.action = CREZI_EMAIL_ENDPOINT;
   form.target = 'creziEmailFrame';
 
+  const token = pendingContactToken;
   clearTimeout(contactTimeout);
   contactTimeout = setTimeout(() => {
-    if (!pendingContactToken) return;
+    if (pendingContactToken !== token) return;
     pendingContactToken = null;
     button.disabled = false;
     showContactFallback(status, values, 'The email service timed out.');
-  }, 45000);
+  }, 65000);
 
-  // A hidden iframe allows Apps Script to return its status without cross-origin fetch.
+  // POST the private message in the hidden iframe; poll separately for status.
   HTMLFormElement.prototype.submit.call(form);
+  pollContactResult(token, values);
 });
 
 /* ---------- Beats: every audio file in the "beats" folder of the repo shows up by itself ---------- */
