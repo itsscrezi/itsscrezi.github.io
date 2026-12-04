@@ -31,7 +31,7 @@ def bpm(samples, genre=''):
     best = float(tempos[np.argmax(score)])
     # Half/double tempo: pick the range that is usual for the genre.
     g = genre.lower()
-    low = 115 if ('trap' in g or 'drill' in g) else 80 if ('afro' in g or 'house' in g) else 75
+    low = 95 if ('trap' in g or 'drill' in g) else 80 if ('afro' in g or 'house' in g) else 75
     while best < low:
         best *= 2
     while best >= low * 2:
