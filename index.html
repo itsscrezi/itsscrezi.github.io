@@ -1240,6 +1240,38 @@ function readName(file) {
   return { title: name.replace(/[\s-]+$/, '').trim() || 'Beat', genre: genre ? genre[1] : '', bpm, isNew };
 }
 
+// Genre and BPM written inside the MP3 itself (ID3 tags). Nothing is guessed.
+async function readMp3Tags(url) {
+  try {
+    const response = await fetch(url, { headers: { Range: 'bytes=0-131071' } });
+    if (!response.ok) return {};
+    const reader = response.body.getReader(), parts = [];
+    let got = 0;
+    while (got < 131072) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; }
+    reader.cancel().catch(() => {});
+    const d = new Uint8Array(await new Blob(parts).arrayBuffer());
+    if (d[0] !== 73 || d[1] !== 68 || d[2] !== 51 || d[3] < 3) return {};
+    const safe = (i) => (d[i] << 21) | (d[i + 1] << 14) | (d[i + 2] << 7) | d[i + 3];
+    const plain = (i) => ((d[i] << 24) | (d[i + 1] << 16) | (d[i + 2] << 8) | d[i + 3]) >>> 0;
+    const end = Math.min(d.length, 10 + safe(6)), out = {};
+    let at = 10;
+    if (d[5] & 64) at += d[3] === 4 ? safe(10) : plain(10) + 4;
+    while (at + 10 <= end && d[at]) {
+      const id = String.fromCharCode(d[at], d[at + 1], d[at + 2], d[at + 3]);
+      const size = d[3] === 4 ? safe(at + 4) : plain(at + 4);
+      if (size < 1 || at + 10 + size > end) { at += 10 + size; continue; }
+      if (id === 'TBPM' || id === 'TCON') {
+        const code = ['windows-1252', 'utf-16', 'utf-16be', 'utf-8'][d[at + 10]] || 'utf-8';
+        const text = new TextDecoder(code).decode(d.subarray(at + 11, at + 10 + size)).split('\u0000')[0].trim();
+        if (id === 'TBPM') { const n = Math.round(parseFloat(text)); if (n >= 40 && n <= 300) out.bpm = n; }
+        else { const name = text.replace(/^\(\d+\)/, '').trim(); if (name && !/^\d+$/.test(name)) out.genre = name.slice(0, 24); }
+      }
+      at += 10 + size;
+    }
+    return out;
+  } catch { return {}; }
+}
+
 let playing = null;
 function beatCard(file) {
   const info = readName(file);
@@ -1255,12 +1287,21 @@ function beatCard(file) {
   const error = card.querySelector('.beat-error');
   const limit = () => Math.min(PREVIEW, audio.duration || PREVIEW);
   const showTags = () => {
-    const list = [info.genre, info.bpm ? info.bpm + ' BPM' : '', '30s preview'].filter(Boolean);
+    const list = [info.genre, info.bpm ? info.bpm + ' BPM' : ''].filter(Boolean);
     tags.replaceChildren(...list.map((text) => { const s = document.createElement('span'); s.textContent = text; return s; }));
     card.dataset.genre = info.genre;
+    tags.querySelectorAll('[data-i18n]').forEach((node) => node.remove());
     if (info.isNew) { const s = document.createElement('span'); s.className = 'tag-new'; s.dataset.i18n = 'newTag'; s.textContent = t('newTag'); tags.prepend(s); }
   };
   showTags();
+  // The file name wins; whatever it does not say is read from inside the MP3.
+  if (/\.mp3$/i.test(file) && !(info.genre && info.bpm)) readMp3Tags(url).then((found) => {
+    if (!found.genre && !found.bpm) return;
+    info.genre = info.genre || found.genre || '';
+    info.bpm = info.bpm || found.bpm || 0;
+    showTags();
+    if (card.isConnected) showFilters();
+  });
   const state = () => { const on = !audio.paused; button.innerHTML = on ? ICON_PAUSE : ICON_PLAY; button.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${info.title}`); card.classList.toggle('is-playing', on); };
   const paint = () => { const part = audio.duration ? Math.min(1, audio.currentTime / limit()) : 0; line.value = Math.round(part * 1000); line.style.setProperty('--done', part * 100 + '%'); time.textContent = clock(audio.currentTime || (audio.duration ? limit() : NaN));
     if (audio.duration && audio.currentTime >= PREVIEW) { audio.pause(); audio.currentTime = 0; } };
