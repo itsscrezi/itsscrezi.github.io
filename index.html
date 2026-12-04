@@ -1346,8 +1346,7 @@ $('#contactForm')?.addEventListener('submit', (event) => {
   const form = event.currentTarget;
   const button = $('#submitButton');
   const status = $('#formStatus');
-  const frame = $('#creziEmailFrame');
-  if (!button || !status || !frame || !form.reportValidity()) return;
+  if (!button || !status || !form.reportValidity()) return;
 
   const data = new FormData(form);
   const values = {
@@ -1358,16 +1357,21 @@ $('#contactForm')?.addEventListener('submit', (event) => {
   };
   if (!values.name || !values.email || !values.topic || !values.message) return;
 
+  // Honeypot
   if (String(data.get('website') || '').trim()) {
     status.textContent = '✓ ' + t('sent');
     status.classList.add('is-sent');
     form.reset();
+    showToast('✓ ' + t('sent'), false, 3600);
     return;
   }
 
   button.disabled = true;
   status.classList.remove('is-sent');
   status.textContent = t('sending');
+
+  // NEW: show the toast immediately so the user sees feedback right away
+  showToast(t('sending'), false, 12000);
 
   const bytes = new Uint8Array(18);
   if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
@@ -1383,11 +1387,10 @@ $('#contactForm')?.addEventListener('submit', (event) => {
     showContactUnconfirmed(status);
   }, 45000);
 
-  // Start polling immediately while the POST is being processed.
-  // This avoids waiting for a cross-origin fetch response before checking the result.
+  // Start polling right away
   pollContactResult(token, values);
 
-  // The direct POST response is also accepted if the browser can read it.
+  // Also try the direct POST (may fail because of CORS – that’s normal)
   fetch(CREZI_EMAIL_ENDPOINT, {
     method: 'POST',
     body: new URLSearchParams({
@@ -1402,7 +1405,7 @@ $('#contactForm')?.addEventListener('submit', (event) => {
     .then((r) => r.json())
     .then((res) => finishContact({ token, ok: !!res.ok, error: res.error }, values))
     .catch(() => {
-      // Polling is already running; a fetch/CORS failure is not proof of send failure.
+      // Polling is already running – do nothing
     });
 });
 
