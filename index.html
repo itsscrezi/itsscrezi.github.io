@@ -1314,7 +1314,7 @@ $('#contactForm')?.addEventListener('submit', (event) => {
     pendingContactToken = null;
     button.disabled = false;
     showContactFallback(status, values, 'The email service timed out.');
-  }, 20000);
+  }, 45000);
 
   // A hidden iframe allows Apps Script to return its status without cross-origin fetch.
   HTMLFormElement.prototype.submit.call(form);
