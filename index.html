@@ -918,7 +918,7 @@ function attachCover(track, cover, image) {
 
 /* ---------- Music cards ---------- */
 let musicPage = 1;
-const MUSIC_PAGE_SIZE = 6; // cards per page once the list gets long
+const MUSIC_PAGE_SIZE = 3; // show up to three releases per page
 
 function renderMusic() {
   const grid = $('#musicGrid');
@@ -929,7 +929,7 @@ function renderMusic() {
   grid.dataset.density = all.length > 2 ? 'compact' : 'large';
   const pages = Math.max(1, Math.ceil(all.length / MUSIC_PAGE_SIZE));
   musicPage = Math.min(Math.max(1, musicPage), pages);
-  const visible = pages > 1 ? all.slice((musicPage - 1) * MUSIC_PAGE_SIZE, musicPage * MUSIC_PAGE_SIZE) : all;
+  const visible = all.slice((musicPage - 1) * MUSIC_PAGE_SIZE, musicPage * MUSIC_PAGE_SIZE);
   visible.forEach((track) => {
     const production = track.role === 'Production credit';
     const card = document.createElement('article');
@@ -1003,7 +1003,7 @@ function renderMusic() {
 function goMusic(delta) {
   const pages = Math.ceil((content.music || []).length / MUSIC_PAGE_SIZE);
   if (pages < 2) return;
-  musicPage = (musicPage - 1 + delta + pages) % pages + 1;
+  musicPage = Math.max(1, Math.min(pages, musicPage + delta));
   renderMusic();
 }
 function renderMusicPager(pages) {
@@ -1019,6 +1019,8 @@ function renderMusicPager(pages) {
   pager.hidden = pages < 2;
   pager.children[0].setAttribute('aria-label', t('previousPage'));
   pager.children[2].setAttribute('aria-label', t('nextPage'));
+  pager.children[0].disabled = musicPage <= 1;
+  pager.children[2].disabled = musicPage >= pages;
   pager.children[1].textContent = `${String(musicPage).padStart(2, '0')} / ${String(pages).padStart(2, '0')}`;
 }
 
@@ -1348,7 +1350,7 @@ function beatCard(entry) {
   return card;
 }
 
-const BEATS_PER_PAGE = 4;
+const BEATS_PER_PAGE = 3;
 let beatCards = [], beatPage = 0;
 function showBeats(page) {
   const grid = $('#beatGrid');
