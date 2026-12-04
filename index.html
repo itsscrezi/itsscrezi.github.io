@@ -769,11 +769,11 @@ window.CREZI_CONTENT = {
 };
 (function () {
   var add = {
-    en: { analysing: 'Analysing…', genre: 'Genre', newOnly: 'Only new', approx: '≈', noMatch: 'No beats match this filter.', noGenres: 'Filters appear once beats have a genre, a BPM or the New tag.' },
-    nl: { analysing: 'Analyseren…', genre: 'Genre', newOnly: 'Alleen nieuw', approx: '≈', noMatch: 'Geen beats gevonden met dit filter.', noGenres: 'Filters verschijnen zodra beats een genre, BPM of de tag Nieuw hebben.' },
-    fr: { analysing: 'Analyse…', genre: 'Genre', newOnly: 'Seulement les nouveaux', approx: '≈', noMatch: 'Aucun beat ne correspond à ce filtre.', noGenres: 'Les filtres apparaissent dès que les beats ont un genre, un BPM ou le tag Nouveau.' },
-    sq: { analysing: 'Duke analizuar…', genre: 'Zhanri', newOnly: 'Vetëm të rejat', approx: '≈', noMatch: 'Asnjë beat nuk përputhet me këtë filtër.', noGenres: 'Filtrat shfaqen sapo beats të kenë zhanër, BPM ose etiketën E re.' },
-    de: { analysing: 'Analysiere…', genre: 'Genre', newOnly: 'Nur neue', approx: '≈', noMatch: 'Kein Beat passt zu diesem Filter.', noGenres: 'Filter erscheinen, sobald Beats ein Genre, einen BPM-Wert oder das Label Neu haben.' }
+    en: { analysing: 'Analysing…', genre: 'Genre', genreUnknown: 'Genre not set', newOnly: 'Only new', approx: '≈', noMatch: 'No beats match this filter.', noGenres: 'Filters appear once beats have a genre, a BPM or the New tag.' },
+    nl: { analysing: 'Analyseren…', genre: 'Genre', genreUnknown: 'Genre niet ingesteld', newOnly: 'Alleen nieuw', approx: '≈', noMatch: 'Geen beats gevonden met dit filter.', noGenres: 'Filters verschijnen zodra beats een genre, BPM of de tag Nieuw hebben.' },
+    fr: { analysing: 'Analyse…', genre: 'Genre', genreUnknown: 'Genre non défini', newOnly: 'Seulement les nouveaux', approx: '≈', noMatch: 'Aucun beat ne correspond à ce filtre.', noGenres: 'Les filtres apparaissent dès que les beats ont un genre, un BPM ou le tag Nouveau.' },
+    sq: { analysing: 'Duke analizuar…', genre: 'Zhanri', genreUnknown: 'Zhanri nuk është caktuar', newOnly: 'Vetëm të rejat', approx: '≈', noMatch: 'Asnjë beat nuk përputhet me këtë filtër.', noGenres: 'Filtrat shfaqen sapo beats të kenë zhanër, BPM ose etiketën E re.' },
+    de: { analysing: 'Analysiere…', genre: 'Genre', genreUnknown: 'Genre nicht festgelegt', newOnly: 'Nur neue', approx: '≈', noMatch: 'Kein Beat passt zu diesem Filter.', noGenres: 'Filter erscheinen, sobald Beats ein Genre, einen BPM-Wert oder das Label Neu haben.' }
   };
   Object.keys(add).forEach(function (k) { Object.assign(window.CREZI_CONTENT.translations[k], add[k]); });
 })();
@@ -1253,43 +1253,92 @@ $('#year')?.replaceChildren(document.createTextNode(String(new Date().getFullYea
 $('#contactForm')?.addEventListener('submit', async (event) => {
   event.preventDefault();
   const form = event.currentTarget, button = $('#submitButton'), status = $('#formStatus');
-  if (!button || !status) return;
+  if (!button || !status || !form.reportValidity()) return;
+
+  const data = new FormData(form);
+  const values = {
+    name: String(data.get('name') || '').trim(),
+    email: String(data.get('email') || '').trim(),
+    topic: String(data.get('topic') || '').trim(),
+    message: String(data.get('message') || '').trim()
+  };
+  if (!values.name || !values.email || !values.topic || !values.message) return;
+
   button.disabled = true;
   status.classList.remove('is-sent');
   status.textContent = t('sending');
-  const data = new FormData(form);
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000); // never stay on "Sending"
+  const timer = setTimeout(() => controller.abort(), 15000);
+
   try {
-    const ej = content.emailjs || {};
-    if (data.get('website')) { /* a bot filled the hidden field: pretend it worked, send nothing */ }
-    else if (ej.serviceId && ej.templateId && ej.publicKey) {
-      const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
-        body: JSON.stringify({ service_id: ej.serviceId, template_id: ej.templateId, user_id: ej.publicKey, template_params: {
-          name: data.get('name'), email: data.get('email'), topic: data.get('topic'), message: data.get('message'),
-          time: new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
-        } })
-      });
-      if (!response.ok) throw new Error('Failed');
-    } else {
-      data.set('_subject', `${data.get('topic')} from ${data.get('name')} | CREZI`);
-      data.set('_replyto', data.get('email'));
-      data.delete('website');
-      const response = await fetch(content.formProvider || 'https://formsubmit.co/ajax/itsscrezi@gmail.com', { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: controller.signal });
-      const result = await response.json().catch(() => null);
-      if (!response.ok || !result || String(result.success) !== 'true') throw new Error('Failed');
+    // A filled honeypot is silently discarded; never send bot submissions.
+    if (String(data.get('website') || '').trim()) {
+      status.textContent = '✓ ' + t('sent');
+      status.classList.add('is-sent');
+      form.reset();
+      return;
     }
+
+    const ej = content.emailjs || {};
+    if (ej.serviceId && ej.templateId && ej.publicKey) {
+      const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          service_id: ej.serviceId,
+          template_id: ej.templateId,
+          user_id: ej.publicKey,
+          template_params: {
+            name: values.name,
+            email: values.email,
+            topic: values.topic,
+            message: values.message,
+            time: new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+          }
+        })
+      });
+      if (!response.ok) throw new Error('Email service rejected the message.');
+    } else {
+      // FormSubmit's AJAX endpoint expects JSON. It can return HTTP 200 even
+      // when it refuses a submission, so check its explicit success field.
+      const endpoint = content.formProvider || 'https://formsubmit.co/ajax/itsscrezi@gmail.com';
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          ...values,
+          _subject: `${values.topic} from ${values.name} | CREZI`,
+          _replyto: values.email,
+          _template: 'box',
+          _captcha: 'false',
+          _url: window.location.href
+        }),
+        signal: controller.signal
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result || String(result.success).toLowerCase() !== 'true') {
+        throw new Error(result?.message || 'Email service did not confirm delivery.');
+      }
+    }
+
     status.textContent = '✓ ' + t('sent');
     status.classList.add('is-sent');
     form.reset();
-  } catch {
+  } catch (error) {
     const mail = document.createElement('a');
     mail.className = 'mail-instead';
-    mail.href = `mailto:itsscrezi@gmail.com?subject=${encodeURIComponent('CREZI website: ' + data.get('topic'))}&body=${encodeURIComponent(data.get('message') + '\n\n' + data.get('name') + ' (' + data.get('email') + ')')}`;
+    mail.href = `mailto:itsscrezi@gmail.com?subject=${encodeURIComponent('CREZI website: ' + values.topic)}&body=${encodeURIComponent(values.message + '\n\n' + values.name + ' (' + values.email + ')')}`;
     mail.textContent = t('mailInstead');
-    status.replaceChildren(t('sendError') + ' ', mail);
-  } finally { clearTimeout(timer); button.disabled = false; }
+    const detail = document.createElement('span');
+    detail.textContent = error?.name === 'AbortError'
+      ? ' The email service timed out.'
+      : (error?.message ? ` ${error.message}` : '');
+    status.replaceChildren(t('sendError') + detail.textContent + ' ', mail);
+  } finally {
+    clearTimeout(timer);
+    button.disabled = false;
+  }
 });
 
 /* ---------- Beats: every audio file in the "beats" folder of the repo shows up by itself ---------- */
@@ -1299,9 +1348,9 @@ const BEATS_API = 'https://api.github.com/repos/itsscrezi/itsscrezi.github.io/co
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg>';
 const clock = (s) => Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
 
-/* Genre + BPM. Priority: 1) the file name  2) tags inside the MP3  3) estimated from the audio (always marked "approx.").
-   Nothing is guessed: if no source is sure, the beat simply shows no value. */
-const GENRES = [['boom bap','Boom bap'],['uk drill','UK drill'],['jersey club','Jersey club'],['hip hop','Hip-hop'],['hip-hop','Hip-hop'],['hiphop','Hip-hop'],['lo-fi','Lo-fi'],['lofi','Lo-fi'],['drill','Drill'],['trap','Trap'],['afrobeats','Afrobeats'],['afrobeat','Afrobeats'],['afro','Afrobeats'],['reggaeton','Reggaeton'],['dancehall','Dancehall'],['amapiano','Amapiano'],['phonk','Phonk'],['house','House'],['r&b','R&B'],['rnb','R&B'],['rap','Rap'],['pop','Pop'],['soul','Soul']];
+/* Genre: explicit filename / ID3 tag / manual beatInfo only.
+   BPM: explicit filename / ID3 tag / manual beatInfo, then a confidence-gated audio estimate. */
+const GENRES = [['boom bap','Boom bap'],['uk drill','UK drill'],['jersey club','Jersey Club'],['afro-pop','Afro-pop'],['afropop','Afro-pop'],['afro house','Afro-house'],['afro-house','Afro-house'],['hip hop','Hip-hop'],['hip-hop','Hip-hop'],['hiphop','Hip-hop'],['lo-fi','Lo-fi'],['lofi','Lo-fi'],['shatta','Shatta'],['dancehall','Dancehall'],['drill','Drill'],['trap','Trap'],['afrobeats','Afrobeats'],['afrobeat','Afrobeats'],['afro','Afrobeats'],['reggaeton','Reggaeton'],['amapiano','Amapiano'],['phonk','Phonk'],['house','House'],['r&b','R&B'],['rnb','R&B'],['rap','Rap'],['pop','Pop'],['soul','Soul']];
 const ID3_GENRES = {2:'Country',3:'Dance',5:'Funk',7:'Hip-hop',8:'Jazz',13:'Pop',14:'R&B',15:'Rap',17:'Rock',18:'Techno',52:'Electronic',86:'Latin'};
 const hasWord = (text, word) => new RegExp('(^|[^a-z0-9])' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z0-9])', 'i').test(text);
 function canonGenre(text) {
@@ -1322,68 +1371,102 @@ function readName(file) {
   return { title: title || 'Beat', genre, bpm, isNew };
 }
 function detectTempo(x, sr) {
-  const hop = 256, win = 512;
-  const n = Math.min(Math.floor((x.length - win) / hop), Math.floor(sr * 45 / hop));
-  if (n < 600) return 0;
-  // low band only (kick and bass, under ~150 Hz): hi-hats and shakers would otherwise double the tempo
-  const low = new Float32Array(x.length), k = 1 - Math.exp(-2 * Math.PI * 150 / sr);
-  let y = 0;
-  for (let i = 0; i < x.length; i++) { y += k * (x[i] - y); low[i] = y; }
-  const env = new Float32Array(n);
-  for (let i = 0; i < n; i++) { let s = 0; const o = i * hop; for (let j = 0; j < win; j++) { const v = low[o + j]; s += v * v; } env[i] = Math.log1p(200 * Math.sqrt(s / win)); }
-  const flux = new Float32Array(n);
-  let mean = 0;
-  for (let i = 1; i < n; i++) { flux[i] = Math.max(0, env[i] - env[i - 1]); mean += flux[i]; }
-  mean /= n;
-  for (let i = 0; i < n; i++) flux[i] -= mean;
-  const fps = sr / hop;
-  const minLag = Math.floor(fps * 60 / 200), maxLag = Math.ceil(fps * 60 / 60);
-  const top = Math.min(maxLag * 2, n >> 1);
-  const ac = new Float32Array(top + 2);
-  for (let l = 0; l <= top; l++) { let s = 0; for (let i = 0; i + l < n; i++) s += flux[i] * flux[i + l]; ac[l] = s / (n - l); }
-  if (ac[0] <= 0) return 0;
-  let best = 0, bestScore = -Infinity;
-  for (let l = minLag; l <= maxLag && l < top; l++) {
-    if (ac[l] < ac[l - 1] || ac[l] < ac[l + 1]) continue;
-    // a real tempo also repeats at 2x, 3x and 4x the beat length; a tempo prior (~115 BPM, wide) breaks octave ties
-    const at = (k) => (l * k <= top ? ac[Math.round(l * k)] : 0);
-    const bpmHere = 60 * fps / l;
-    const prior = Math.exp(-0.5 * Math.pow(Math.log2(bpmHere / 115) / 0.9, 2));
-    const score = (ac[l] + 0.4 * at(2) + 0.25 * at(3) + 0.2 * at(4)) * prior;
-    if (score > bestScore) { bestScore = score; best = l; }
+  // Use transient/onset energy across the spectrum, not only sub-bass.
+  // This is substantially less likely to mistake an 808 note or hi-hat
+  // subdivision for the beat. Return 0 when the rhythm is not clear enough.
+  const hop = 256, win = 1024;
+  const frames = Math.min(Math.floor((x.length - win) / hop), Math.floor(sr * 45 / hop));
+  if (frames < 300) return 0;
+
+  const lowK = 1 - Math.exp(-2 * Math.PI * 180 / sr);
+  const midK = 1 - Math.exp(-2 * Math.PI * 1800 / sr);
+  let low = 0, mid = 0;
+  const energy = new Float32Array(frames);
+  for (let f = 0; f < frames; f++) {
+    const offset = f * hop;
+    let lowEnergy = 0, midEnergy = 0, highEnergy = 0;
+    for (let j = 0; j < win; j++) {
+      const v = x[offset + j];
+      low += lowK * (v - low);
+      mid += midK * (v - mid);
+      const lo = low, mi = mid - low, hi = v - mid;
+      lowEnergy += lo * lo;
+      midEnergy += mi * mi;
+      highEnergy += hi * hi;
+    }
+    energy[f] = Math.log1p(100 * (
+      0.55 * Math.sqrt(lowEnergy / win) +
+      0.35 * Math.sqrt(midEnergy / win) +
+      0.10 * Math.sqrt(highEnergy / win)
+    ));
   }
-  if (!best) return 0;
-  const a = ac[best - 1], b = ac[best], c = ac[best + 1], d = a - 2 * b + c;
-  const lag = d ? best + 0.5 * (a - c) / d : best;
-  let bpm = 60 * fps / lag;
-  while (bpm < 70) bpm *= 2;
-  while (bpm > 180) bpm /= 2;
+
+  // Positive spectral-energy change acts as a lightweight onset envelope.
+  const onset = new Float32Array(frames);
+  let mean = 0;
+  for (let i = 1; i < frames; i++) {
+    onset[i] = Math.max(0, energy[i] - energy[i - 1]);
+    mean += onset[i];
+  }
+  mean /= frames;
+  let variance = 0;
+  for (let i = 0; i < frames; i++) {
+    onset[i] -= mean;
+    variance += onset[i] * onset[i];
+  }
+  if (variance < 1e-7) return 0;
+
+  const fps = sr / hop;
+  const minLag = Math.floor(fps * 60 / 200);
+  const maxLag = Math.ceil(fps * 60 / 60);
+  const ac = new Float32Array(maxLag + 2);
+  for (let lag = 1; lag <= maxLag + 1; lag++) {
+    let sum = 0, normA = 0, normB = 0;
+    for (let i = 0; i + lag < frames; i++) {
+      const u = onset[i], v = onset[i + lag];
+      sum += u * v;
+      normA += u * u;
+      normB += v * v;
+    }
+    ac[lag] = normA > 0 && normB > 0 ? sum / Math.sqrt(normA * normB) : 0;
+  }
+
+  let bestLag = 0, bestScore = -1, secondScore = -1;
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    if (ac[lag] < ac[lag - 1] || ac[lag] < ac[lag + 1]) continue;
+    const score = ac[lag] + 0.35 * (ac[lag * 2] || 0) +
+      0.15 * (ac[lag * 3] || 0);
+    if (score > bestScore) {
+      secondScore = bestScore;
+      bestScore = score;
+      bestLag = lag;
+    } else if (score > secondScore) secondScore = score;
+  }
+  if (!bestLag || bestScore < 0.12) return 0;
+
+  // Refine the peak between adjacent frames.
+  const left = ac[bestLag - 1], peak = ac[bestLag], right = ac[bestLag + 1];
+  const curve = left - 2 * peak + right;
+  const refinedLag = curve ? bestLag + 0.5 * (left - right) / curve : bestLag;
+  let bpm = 60 * fps / refinedLag;
+
+  // Resolve octave ambiguity by comparing the corresponding half/double-time
+  // periodicities. Keep the tempo in the common musical range.
+  const candidates = [bpm, bpm / 2, bpm * 2].filter(v => v >= 60 && v <= 200);
+  const periodicity = (value) => {
+    const lag = Math.round(60 * fps / value);
+    return (ac[lag] || 0) + 0.25 * (ac[lag * 2] || 0);
+  };
+  candidates.sort((u, v) => periodicity(v) - periodicity(u));
+  bpm = candidates[0] || bpm;
+
+  // Reject ambiguous/noisy results rather than confidently showing a wrong BPM.
+  if (bestScore - Math.max(0, secondScore) < 0.008 && peak < 0.16) return 0;
   return Math.round(bpm);
 }
-/* Genre guess from the sound itself (tempo, how much bass, how long the bass rings). It always gives an answer, and never says Lo-fi.
-   It is only a guess and is always shown with the approx symbol. File name, MP3 tag or beatInfo always win. */
-function guessGenre(x, sr, bpm) {
-  const byTempo = () => (!bpm ? 'Hip-hop' : bpm <= 75 ? 'R&B' : bpm <= 100 ? 'Boom bap' : bpm <= 125 ? 'Hip-hop' : 'Trap');
-  const kL = 1 - Math.exp(-2 * Math.PI * 150 / sr), hop = 512;
-  const frames = Math.floor(x.length / hop);
-  if (frames < 100) return byTempo();
-  const lowEnv = new Float32Array(frames);
-  let yl = 0, eT = 0, eL = 0;
-  for (let i = 0; i < frames * hop; i++) {
-    const v = x[i]; yl += kL * (v - yl);
-    eT += v * v; eL += yl * yl; lowEnv[(i / hop) | 0] += yl * yl;
-  }
-  if (eT <= 0) return byTempo();
-  const lowRatio = eL / eT;
-  let max = 0; for (let i = 0; i < frames; i++) if (lowEnv[i] > max) max = lowEnv[i];
-  let ring = 0; for (let i = 0; i < frames; i++) if (lowEnv[i] > max * 0.15) ring++;
-  const sustain = ring / frames; // how much of the time the bass is ringing (808s)
-  if (lowRatio > 0.45 && sustain > 0.3) return bpm && bpm <= 75 ? 'R&B' : 'Trap';
-  return byTempo();
-}
 const BPM_RANGES = [[0, 89, '< 90'], [90, 109, '90–109'], [110, 129, '110–129'], [130, 149, '130–149'], [150, 999, '150+']];
-const metaStore = (() => { try { return JSON.parse(safeGet('crezi-beatmeta-v6', '{}')) || {}; } catch { return {}; } })();
-const saveMeta = () => safeSet('crezi-beatmeta-v6', JSON.stringify(metaStore));
+const metaStore = (() => { try { return JSON.parse(safeGet('crezi-beatmeta-v7', '{}')) || {}; } catch { return {}; } })();
+const saveMeta = () => safeSet('crezi-beatmeta-v7', JSON.stringify(metaStore));
 let work = Promise.resolve();
 const breathe = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 600 }) : setTimeout(r, 80)));
 const queue = (job) => { work = work.then(job).catch(() => {}).then(breathe); };
@@ -1440,11 +1523,11 @@ async function readMp3Tags(url) {
 let dspWorker = null;
 function runDsp(raw, sr) {
   const data = raw.subarray(0, Math.floor(sr * 50)).slice();
-  const local = () => { const bpm = detectTempo(data, sr); return { bpm, genre: guessGenre(data, sr, bpm) }; };
+  const local = () => ({ bpm: detectTempo(data, sr) });
   return new Promise((resolve) => {
     try {
       if (!dspWorker) {
-        const src = detectTempo.toString() + '\n' + guessGenre.toString() + '\nonmessage=function(e){var d=e.data,bpm=0,genre="";try{bpm=detectTempo(d.data,d.sr);genre=guessGenre(d.data,d.sr,bpm)}catch(_){}postMessage({bpm:bpm,genre:genre})}';
+        const src = detectTempo.toString() + '\nonmessage=function(e){var d=e.data,bpm=0;try{bpm=detectTempo(d.data,d.sr)}catch(_){}postMessage({bpm:bpm})}';
         dspWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
       }
       const w = dspWorker;
@@ -1455,7 +1538,7 @@ function runDsp(raw, sr) {
     } catch { try { resolve(local()); } catch { resolve({ bpm: 0, genre: '' }); } }
   });
 }
-// Estimate the tempo from the first ~1 MB of audio. null = could not try, 0 = tried but not sure.
+// Estimate tempo from a short audio sample. null = unavailable, 0 = rhythm too ambiguous.
 async function estimateBpm(url, start, whole, size) {
   const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   if (!Ctx) return null;
@@ -1495,7 +1578,7 @@ function beatCard(entry) {
     const list = [];
     const busy = info.busy && !(info.genre && info.bpm);
     if (info.isNew) list.push(['tag-new', t('newTag'), 'newTag']);
-    if (info.genre) list.push(['', info.genreApprox ? `${t('approx')} ${info.genre}` : info.genre]);
+    list.push(['', info.genre ? (info.genreApprox ? `${t('approx')} ${info.genre}` : info.genre) : t('genreUnknown')]);
     if (info.bpm) list.push(['', info.approx ? `${t('approx')} ${info.bpm} BPM` : `${info.bpm} BPM`]);
     if (busy) list.push(['tag-busy', t('analysing'), 'analysing']);
     tags.replaceChildren(...list.map(([cls, text, i18n]) => { const s = document.createElement('span'); if (cls) s.className = cls; if (i18n) s.dataset.i18n = i18n; s.textContent = text; return s; }));
@@ -1517,7 +1600,7 @@ function beatCard(entry) {
     if (info.genre && info.bpm) info.busy = false;
     showTags();
   })());
-  // 3) tempo + genre from the audio; failures are never cached and are shown as a dash
+  // 3) BPM from the audio only. Genre is not inferable reliably from tempo or bass alone.
   let analysed = false;
   card._analyse = async () => {
     if (analysed) return;
@@ -1526,12 +1609,12 @@ function beatCard(entry) {
       await card._meta();
       if (info.bpm && info.genre) return;
       const store = metaStore[key] || (metaStore[key] = {});
-      if (store.e === undefined || store.g === undefined) {
+      if (store.e === undefined) {
         const found = await estimateBpm(url, (store.m && store.m.start) || 0, !/\.mp3$/i.test(file), entry.size);
-        if (found) { store.e = found.bpm; store.g = found.genre; saveMeta(); }
+        if (found && found.bpm > 0) { store.e = found.bpm; saveMeta(); }
       }
       if (!info.bpm && store.e) { info.bpm = store.e; info.approx = true; }
-      if (!info.genre && store.g) { info.genre = store.g; info.genreApprox = true; }
+      
     } catch {}
     finally { info.busy = false; info.done = true; showTags(); beatsChanged(); }
   };
