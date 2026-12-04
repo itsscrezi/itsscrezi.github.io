@@ -9,7 +9,7 @@
   <title>CREZI | Albanian Music Producer and Artist</title>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('crezi-theme')||'dark';var m=localStorage.getItem('crezi-motion');if(m)document.documentElement.dataset.motion=m}catch(e){document.documentElement.dataset.theme='dark'}</script>
   <link rel="canonical" href="https://itsscrezi.github.io/">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "CREZI", "alternateName": ["CREZI Music", "itsscrezi"], "url": "https://itsscrezi.github.io/"}, {"@type": "MusicGroup", "name": "CREZI", "url": "https://itsscrezi.github.io/", "image": "https://itsscrezi.github.io/crezi-preview.jpg", "description": "Independent Albanian music producer and artist.", "sameAs": ["https://www.instagram.com/itsscrezi/", "https://www.tiktok.com/@itsscrezi", "https://www.youtube.com/@itsscrezi", "https://open.spotify.com/artist/3qm3DDhWwc61SOjXkeu8eL"]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "CREZI", "alternateName": ["CREZI Music", "itsscrezi"], "url": "https://itsscrezi.github.io/"}, {"@type": "MusicGroup", "name": "CREZI", "url": "https://itsscrezi.github.io/", "image": "https://itsscrezi.github.io/crezi-preview.jpg", "logo": "https://itsscrezi.github.io/favicon-192.png", "description": "Independent Albanian music producer and artist.", "sameAs": ["https://www.instagram.com/itsscrezi/", "https://www.tiktok.com/@itsscrezi", "https://www.youtube.com/@itsscrezi", "https://open.spotify.com/artist/3qm3DDhWwc61SOjXkeu8eL"]}]}</script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CREZI">
   <meta property="og:title" content="CREZI | Albanian Music Producer and Artist">
@@ -26,7 +26,9 @@
   <meta name="twitter:image" content="https://itsscrezi.github.io/crezi-preview.jpg">
   <link rel="preload" as="image" href="assets/photos/portrait.webp" type="image/webp" fetchpriority="high">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" href="/favicon-48.png" sizes="48x48">
   <link rel="icon" type="image/png" href="/favicon-96.png" sizes="96x96">
+  <link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <style>
@@ -586,6 +588,11 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
 .beat-play{align-self:center}
 .language-visual-toggle .chev{display:none}
 }
+/* analysing indicator on beat cards */
+.beat-tags .tag-busy{display:inline-flex;align-items:center;gap:8px;color:var(--text)}
+.beat-tags .tag-busy::before{content:"";width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+:root[data-motion="off"] .tag-busy::before{animation:none}
   </style>
   <link rel="expect" href="#pageEnd" blocking="render">
 </head>
@@ -763,11 +770,11 @@ window.CREZI_CONTENT = {
 };
 (function () {
   var add = {
-    en: { genre: 'Genre', newOnly: 'Only new', approx: '≈', noMatch: 'No beats match this filter.', noGenres: 'Filters appear once beats have a genre, a BPM or the New tag.' },
-    nl: { genre: 'Genre', newOnly: 'Alleen nieuw', approx: '≈', noMatch: 'Geen beats gevonden met dit filter.', noGenres: 'Filters verschijnen zodra beats een genre, BPM of de tag Nieuw hebben.' },
-    fr: { genre: 'Genre', newOnly: 'Seulement les nouveaux', approx: '≈', noMatch: 'Aucun beat ne correspond à ce filtre.', noGenres: 'Les filtres apparaissent dès que les beats ont un genre, un BPM ou le tag Nouveau.' },
-    sq: { genre: 'Zhanri', newOnly: 'Vetëm të rejat', approx: '≈', noMatch: 'Asnjë beat nuk përputhet me këtë filtër.', noGenres: 'Filtrat shfaqen sapo beats të kenë zhanër, BPM ose etiketën E re.' },
-    de: { genre: 'Genre', newOnly: 'Nur neue', approx: '≈', noMatch: 'Kein Beat passt zu diesem Filter.', noGenres: 'Filter erscheinen, sobald Beats ein Genre, einen BPM-Wert oder das Label Neu haben.' }
+    en: { analysing: 'Analysing…', genre: 'Genre', newOnly: 'Only new', approx: '≈', noMatch: 'No beats match this filter.', noGenres: 'Filters appear once beats have a genre, a BPM or the New tag.' },
+    nl: { analysing: 'Analyseren…', genre: 'Genre', newOnly: 'Alleen nieuw', approx: '≈', noMatch: 'Geen beats gevonden met dit filter.', noGenres: 'Filters verschijnen zodra beats een genre, BPM of de tag Nieuw hebben.' },
+    fr: { analysing: 'Analyse…', genre: 'Genre', newOnly: 'Seulement les nouveaux', approx: '≈', noMatch: 'Aucun beat ne correspond à ce filtre.', noGenres: 'Les filtres apparaissent dès que les beats ont un genre, un BPM ou le tag Nouveau.' },
+    sq: { analysing: 'Duke analizuar…', genre: 'Zhanri', newOnly: 'Vetëm të rejat', approx: '≈', noMatch: 'Asnjë beat nuk përputhet me këtë filtër.', noGenres: 'Filtrat shfaqen sapo beats të kenë zhanër, BPM ose etiketën E re.' },
+    de: { analysing: 'Analysiere…', genre: 'Genre', newOnly: 'Nur neue', approx: '≈', noMatch: 'Kein Beat passt zu diesem Filter.', noGenres: 'Filter erscheinen, sobald Beats ein Genre, einen BPM-Wert oder das Label Neu haben.' }
   };
   Object.keys(add).forEach(function (k) { Object.assign(window.CREZI_CONTENT.translations[k], add[k]); });
 })();
@@ -1100,7 +1107,6 @@ function renderPhotoCarousel() {
 function applyLanguage(next) {
   language = translations[next] ? next : 'en';
   document.documentElement.lang = language;
-  document.title = 'CREZI';
   document.querySelectorAll('[data-i18n]').forEach((node) => { const value = t(node.dataset.i18n); if (value) node.textContent = value; });
   document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => { const value = t(node.dataset.i18nPlaceholder); if (value) node.placeholder = value; });
   document.querySelectorAll('[data-i18n-aria]').forEach((node) => { const value = t(node.dataset.i18nAria); if (value) node.setAttribute('aria-label', value); });
@@ -1381,8 +1387,8 @@ function guessGenre(x, sr, bpm) {
   return '';
 }
 const BPM_RANGES = [[0, 89, '< 90'], [90, 109, '90–109'], [110, 129, '110–129'], [130, 149, '130–149'], [150, 999, '150+']];
-const metaStore = (() => { try { return JSON.parse(safeGet('crezi-beatmeta-v4', '{}')) || {}; } catch { return {}; } })();
-const saveMeta = () => safeSet('crezi-beatmeta-v4', JSON.stringify(metaStore));
+const metaStore = (() => { try { return JSON.parse(safeGet('crezi-beatmeta-v5', '{}')) || {}; } catch { return {}; } })();
+const saveMeta = () => safeSet('crezi-beatmeta-v5', JSON.stringify(metaStore));
 let work = Promise.resolve();
 const queue = (job) => { work = work.then(job).catch(() => {}); };
 
@@ -1436,17 +1442,20 @@ async function readMp3Tags(url) {
 }
 
 // Estimate the tempo from the first ~1 MB of audio. null = could not try, 0 = tried but not sure.
-async function estimateBpm(url, start, whole) {
-  try {
-    if (navigator.connection && navigator.connection.saveData) return null;
-    const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    if (!Ctx) return null;
-    const response = await fetch(url, whole ? {} : { headers: { Range: `bytes=${start}-${start + 1200000 - 1}` } });
-    if (!response.ok) return null;
-    const audio = await new Ctx(1, 1, 22050).decodeAudioData(await response.arrayBuffer());
-    const data = audio.getChannelData(0), bpm = detectTempo(data, audio.sampleRate);
-    return { bpm, genre: guessGenre(data, audio.sampleRate, bpm) };
-  } catch { return null; }
+async function estimateBpm(url, start, whole, size) {
+  const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!Ctx) return null;
+  const decode = async (ranged) => {
+    const response = await fetch(url, ranged ? { headers: { Range: `bytes=${start}-${start + 1200000 - 1}` } } : {});
+    if (!response.ok) throw new Error('fetch');
+    return new Ctx(1, 1, 22050).decodeAudioData(await response.arrayBuffer());
+  };
+  let audio = null;
+  if (!whole) { try { audio = await decode(true); } catch {} }
+  if (!audio && (!size || size <= 40e6)) { try { audio = await decode(false); } catch {} }
+  if (!audio) return null;
+  const data = audio.getChannelData(0), bpm = detectTempo(data, audio.sampleRate);
+  return { bpm, genre: guessGenre(data, audio.sampleRate, bpm) };
 }
 
 let playing = null;
@@ -1468,17 +1477,23 @@ function beatCard(entry) {
   line.setAttribute('aria-label', `Timeline ${info.title}`);
   const error = card.querySelector('.beat-error');
   const limit = () => Math.min(PREVIEW, audio.duration || PREVIEW);
+  tags.setAttribute('aria-live', 'polite');
   const showTags = () => {
     const list = [];
+    const busy = info.busy && !(info.genre && info.bpm);
     if (info.isNew) list.push(['tag-new', t('newTag'), 'newTag']);
     if (info.genre) list.push(['', info.genreApprox ? `${t('approx')} ${info.genre}` : info.genre]);
-    if (info.bpm) list.push(['', info.approx ? `${t('approx')}${info.bpm} BPM` : `${info.bpm} BPM`]);
+    else if (info.done) list.push(['', `${t('genre')} —`]);
+    if (info.bpm) list.push(['', info.approx ? `${t('approx')} ${info.bpm} BPM` : `${info.bpm} BPM`]);
+    else if (info.done) list.push(['', 'BPM —']);
+    if (busy) list.push(['tag-busy', t('analysing'), 'analysing']);
     tags.replaceChildren(...list.map(([cls, text, i18n]) => { const s = document.createElement('span'); if (cls) s.className = cls; if (i18n) s.dataset.i18n = i18n; s.textContent = text; return s; }));
     card.dataset.genre = info.genre || '';
     card.dataset.bpm = info.bpm || '';
     card.dataset.new = info.isNew ? '1' : '';
   };
   card._tags = showTags;
+  info.busy = !(info.genre && info.bpm); // show "Analysing…" straight away
   showTags();
   // 2) tags inside the MP3 (only what the file name did not already say)
   let metaPromise;
@@ -1488,27 +1503,26 @@ function beatCard(entry) {
     const m = store.m || {};
     if (!info.genre && m.genre) info.genre = m.genre;
     if (!info.bpm && m.bpm) { info.bpm = m.bpm; info.approx = false; }
+    if (info.genre && info.bpm) info.busy = false;
     showTags();
   })());
-  // 3) tempo from the audio, only when 1 and 2 had no BPM; cached, and always shown as approximate
+  // 3) tempo + genre from the audio; failures are never cached and are shown as a dash
   let analysed = false;
   card._analyse = async () => {
     if (analysed) return;
     analysed = true;
-    await card._meta();
-    if (info.bpm && info.genre) return;
-    const store = metaStore[key] || (metaStore[key] = {});
-    if (store.e === undefined || store.g === undefined) {
-      const isMp3 = /\.mp3$/i.test(file);
-      if (!isMp3 && entry.size > 15e6) { store.e = 0; store.g = ''; saveMeta(); return; } // too big to load only for a tempo
-      const found = await estimateBpm(url, (store.m && store.m.start) || 0, !isMp3);
-      if (found === null) { analysed = false; return; }
-      store.e = found.bpm; store.g = found.genre; saveMeta();
-    }
-    let changed = false;
-    if (!info.bpm && store.e) { info.bpm = store.e; info.approx = true; changed = true; }
-    if (!info.genre && store.g) { info.genre = store.g; info.genreApprox = true; changed = true; }
-    if (changed) { showTags(); beatsChanged(); }
+    try {
+      await card._meta();
+      if (info.bpm && info.genre) return;
+      const store = metaStore[key] || (metaStore[key] = {});
+      if (store.e === undefined || store.g === undefined) {
+        const found = await estimateBpm(url, (store.m && store.m.start) || 0, !/\.mp3$/i.test(file), entry.size);
+        if (found) { store.e = found.bpm; store.g = found.genre; saveMeta(); }
+      }
+      if (!info.bpm && store.e) { info.bpm = store.e; info.approx = true; }
+      if (!info.genre && store.g) { info.genre = store.g; info.genreApprox = true; }
+    } catch {}
+    finally { info.busy = false; info.done = true; showTags(); beatsChanged(); }
   };
   const state = () => { const on = !audio.paused; button.innerHTML = on ? ICON_PAUSE : ICON_PLAY; button.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${info.title}`); card.classList.toggle('is-playing', on); };
   const paint = () => { const part = audio.duration ? Math.min(1, audio.currentTime / limit()) : 0; line.value = Math.round(part * 1000); line.style.setProperty('--done', part * 100 + '%'); time.textContent = clock(audio.currentTime || (audio.duration ? limit() : NaN));
@@ -1601,6 +1615,7 @@ new MutationObserver(() => { beatCards.forEach((card) => card._tags()); if (beat
 
 async function loadBeats() {
   let list = await fetchJSON(BEATS_API);
+  if (!Array.isArray(list)) list = await fetchJSON('beats/index.json?v=' + Date.now());
   if (Array.isArray(list)) {
     list = list.filter((item) => /\.(mp3|m4a|wav|ogg)$/i.test(item.name)).map((item) => ({ name: item.name, sha: item.sha || '', size: item.size || 0 }));
     safeSet('crezi-beats', JSON.stringify(list));
