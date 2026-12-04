@@ -6,13 +6,13 @@
   <script>try{if(localStorage.getItem('crezi-pc')==='on'&&screen.width<900)document.querySelector('meta[name=viewport]').content='width=1180'}catch(e){}</script>
   <meta name="theme-color" content="#0b0b0b">
   <meta name="description" content="CREZI is an independent Albanian music producer and artist. Listen to releases and production credits, or get in touch for beats and collaborations.">
-  <title>CREZI | Albanian Music Producer and Artist</title>
+  <title>CREZI</title>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('crezi-theme')||'dark';var m=localStorage.getItem('crezi-motion');if(m)document.documentElement.dataset.motion=m}catch(e){document.documentElement.dataset.theme='dark'}</script>
   <link rel="canonical" href="https://itsscrezi.github.io/">
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "CREZI", "alternateName": ["CREZI Music", "itsscrezi"], "url": "https://itsscrezi.github.io/"}, {"@type": "MusicGroup", "name": "CREZI", "url": "https://itsscrezi.github.io/", "image": "https://itsscrezi.github.io/crezi-preview.jpg", "logo": "https://itsscrezi.github.io/favicon-192.png", "description": "Independent Albanian music producer and artist.", "sameAs": ["https://www.instagram.com/itsscrezi/", "https://www.tiktok.com/@itsscrezi", "https://www.youtube.com/@itsscrezi", "https://open.spotify.com/artist/3qm3DDhWwc61SOjXkeu8eL"]}]}</script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CREZI">
-  <meta property="og:title" content="CREZI | Albanian Music Producer and Artist">
+  <meta property="og:title" content="CREZI">
   <meta property="og:description" content="Listen to CREZI’s releases and beat previews, see production credits, or get in touch for beats and collaborations.">
   <meta property="og:url" content="https://itsscrezi.github.io/">
   <meta property="og:image" content="https://itsscrezi.github.io/crezi-preview.jpg">
@@ -21,7 +21,7 @@
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta property="og:image:alt" content="CREZI, independent Albanian music producer and artist">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="CREZI | Albanian Music Producer and Artist">
+  <meta name="twitter:title" content="CREZI">
   <meta name="twitter:description" content="Listen to CREZI’s releases and beat previews, or get in touch for beats and collaborations.">
   <meta name="twitter:image" content="https://itsscrezi.github.io/crezi-preview.jpg">
   <link rel="preload" as="image" href="assets/photos/portrait.webp" type="image/webp" fetchpriority="high">
@@ -1360,36 +1360,33 @@ function detectTempo(x, sr) {
   while (bpm > 180) bpm /= 2;
   return Math.round(bpm);
 }
-/* Rough genre guess from the sound itself (tempo, how much bass, how bright, how long the bass rings).
+/* Genre guess from the sound itself (tempo, how much bass, how long the bass rings). It always gives an answer, and never says Lo-fi.
    It is only a guess and is always shown with the approx symbol. File name, MP3 tag or beatInfo always win. */
 function guessGenre(x, sr, bpm) {
-  if (!bpm) return '';
-  const kL = 1 - Math.exp(-2 * Math.PI * 150 / sr), kH = 1 - Math.exp(-2 * Math.PI * 4000 / sr), hop = 512;
+  const byTempo = () => (!bpm ? 'Hip-hop' : bpm <= 75 ? 'R&B' : bpm <= 100 ? 'Boom bap' : bpm <= 125 ? 'Hip-hop' : 'Trap');
+  const kL = 1 - Math.exp(-2 * Math.PI * 150 / sr), hop = 512;
   const frames = Math.floor(x.length / hop);
-  if (frames < 100) return '';
+  if (frames < 100) return byTempo();
   const lowEnv = new Float32Array(frames);
-  let yl = 0, yh = 0, eT = 0, eL = 0, eH = 0;
+  let yl = 0, eT = 0, eL = 0;
   for (let i = 0; i < frames * hop; i++) {
-    const v = x[i]; yl += kL * (v - yl); yh += kH * (v - yh);
-    const hi = v - yh;
-    eT += v * v; eL += yl * yl; eH += hi * hi; lowEnv[(i / hop) | 0] += yl * yl;
+    const v = x[i]; yl += kL * (v - yl);
+    eT += v * v; eL += yl * yl; lowEnv[(i / hop) | 0] += yl * yl;
   }
-  if (eT <= 0) return '';
-  const lowRatio = eL / eT, highRatio = eH / eT;
+  if (eT <= 0) return byTempo();
+  const lowRatio = eL / eT;
   let max = 0; for (let i = 0; i < frames; i++) if (lowEnv[i] > max) max = lowEnv[i];
   let ring = 0; for (let i = 0; i < frames; i++) if (lowEnv[i] > max * 0.15) ring++;
   const sustain = ring / frames; // how much of the time the bass is ringing (808s)
-  const heavyBass = lowRatio > 0.45 && sustain > 0.3;
-  if (heavyBass && (bpm >= 120 || bpm <= 90)) return 'Trap';
-  if (bpm <= 100 && highRatio < 0.02) return 'Lo-fi';
-  if (bpm >= 78 && bpm <= 100 && !heavyBass) return 'Boom bap';
-  return '';
+  if (lowRatio > 0.45 && sustain > 0.3) return bpm && bpm <= 75 ? 'R&B' : 'Trap';
+  return byTempo();
 }
 const BPM_RANGES = [[0, 89, '< 90'], [90, 109, '90–109'], [110, 129, '110–129'], [130, 149, '130–149'], [150, 999, '150+']];
-const metaStore = (() => { try { return JSON.parse(safeGet('crezi-beatmeta-v5', '{}')) || {}; } catch { return {}; } })();
-const saveMeta = () => safeSet('crezi-beatmeta-v5', JSON.stringify(metaStore));
+const metaStore = (() => { try { return JSON.parse(safeGet('crezi-beatmeta-v6', '{}')) || {}; } catch { return {}; } })();
+const saveMeta = () => safeSet('crezi-beatmeta-v6', JSON.stringify(metaStore));
 let work = Promise.resolve();
-const queue = (job) => { work = work.then(job).catch(() => {}); };
+const breathe = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 600 }) : setTimeout(r, 80)));
+const queue = (job) => { work = work.then(job).catch(() => {}).then(breathe); };
 
 // Genre and BPM written inside the MP3 itself (ID3 tags), plus where the audio starts.
 async function readMp3Tags(url) {
@@ -1407,7 +1404,7 @@ async function readMp3Tags(url) {
       joined.set(d); joined.set(value, d.length); d = joined;
       if (d.length >= 10) {
         if (d[0] !== 73 || d[1] !== 68 || d[2] !== 51) { reader.cancel().catch(() => {}); return { start: 0 }; }
-        need = Math.min(10 + safe(6), 4 * 1024 * 1024);
+        need = Math.min(10 + safe(6), 192 * 1024);
         if (d.length >= need) break;
       }
     }
@@ -1440,6 +1437,24 @@ async function readMp3Tags(url) {
   } catch { return {}; }
 }
 
+let dspWorker = null;
+function runDsp(raw, sr) {
+  const data = raw.subarray(0, Math.floor(sr * 50)).slice();
+  const local = () => { const bpm = detectTempo(data, sr); return { bpm, genre: guessGenre(data, sr, bpm) }; };
+  return new Promise((resolve) => {
+    try {
+      if (!dspWorker) {
+        const src = detectTempo.toString() + '\n' + guessGenre.toString() + '\nonmessage=function(e){var d=e.data,bpm=0,genre="";try{bpm=detectTempo(d.data,d.sr);genre=guessGenre(d.data,d.sr,bpm)}catch(_){}postMessage({bpm:bpm,genre:genre})}';
+        dspWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      }
+      const w = dspWorker;
+      const ok = (e) => { w.removeEventListener('message', ok); w.removeEventListener('error', bad); resolve(e.data); };
+      const bad = () => { w.removeEventListener('message', ok); w.removeEventListener('error', bad); dspWorker = null; try { resolve(local()); } catch { resolve({ bpm: 0, genre: '' }); } };
+      w.addEventListener('message', ok); w.addEventListener('error', bad);
+      w.postMessage({ data, sr }, [data.buffer]);
+    } catch { try { resolve(local()); } catch { resolve({ bpm: 0, genre: '' }); } }
+  });
+}
 // Estimate the tempo from the first ~1 MB of audio. null = could not try, 0 = tried but not sure.
 async function estimateBpm(url, start, whole, size) {
   const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
@@ -1451,10 +1466,9 @@ async function estimateBpm(url, start, whole, size) {
   };
   let audio = null;
   if (!whole) { try { audio = await decode(true); } catch {} }
-  if (!audio && (!size || size <= 40e6)) { try { audio = await decode(false); } catch {} }
+  if (!audio && (!size || size <= 12e6)) { try { audio = await decode(false); } catch {} }
   if (!audio) return null;
-  const data = audio.getChannelData(0), bpm = detectTempo(data, audio.sampleRate);
-  return { bpm, genre: guessGenre(data, audio.sampleRate, bpm) };
+  return await runDsp(audio.getChannelData(0), audio.sampleRate);
 }
 
 let playing = null;
@@ -1482,9 +1496,7 @@ function beatCard(entry) {
     const busy = info.busy && !(info.genre && info.bpm);
     if (info.isNew) list.push(['tag-new', t('newTag'), 'newTag']);
     if (info.genre) list.push(['', info.genreApprox ? `${t('approx')} ${info.genre}` : info.genre]);
-    else if (info.done) list.push(['', `${t('genre')} —`]);
     if (info.bpm) list.push(['', info.approx ? `${t('approx')} ${info.bpm} BPM` : `${info.bpm} BPM`]);
-    else if (info.done) list.push(['', 'BPM —']);
     if (busy) list.push(['tag-busy', t('analysing'), 'analysing']);
     tags.replaceChildren(...list.map(([cls, text, i18n]) => { const s = document.createElement('span'); if (cls) s.className = cls; if (i18n) s.dataset.i18n = i18n; s.textContent = text; return s; }));
     card.dataset.genre = info.genre || '';
