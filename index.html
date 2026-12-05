@@ -802,8 +802,8 @@ window.CREZI_CONTENT = {
   /* Song covers: leave cover '' to fetch it automatically from Spotify / Apple.
      Or put an image in assets/covers/ and set e.g. cover: 'assets/covers/a-e-din.jpg' (this always wins). */
   music: [
-    {title:'A E DIN',latest:true,artist:'CREZI',role:'Own release',spotify:'https://open.spotify.com/track/72GipCAxudNTFmI6Xl0CUi',youtube:'https://www.youtube.com/@itsscrezi',cover:'assets/photos/cover-a-e-din.webp'},
-    {title:'PIANO!',artist:'AyFlori',role:'Production credit',spotify:'https://open.spotify.com/track/4PqTVcr15EeWhJThgXP8pj',youtube:'',cover:'assets/photos/cover-piano.webp'}
+    {title:'A E DIN',latest:true,artist:'CREZI',role:'Own release',spotify:'https://open.spotify.com/track/72GipCAxudNTFmI6Xl0CUi',youtube:'https://www.youtube.com/@itsscrezi',cover:'assets/photos/cover-a-e-din.webp',coverSmall:'assets/photos/cover-a-e-din-360.webp'},
+    {title:'PIANO!',artist:'AyFlori',role:'Production credit',spotify:'https://open.spotify.com/track/4PqTVcr15EeWhJThgXP8pj',youtube:'',cover:'assets/photos/cover-piano.webp',coverSmall:'assets/photos/cover-piano-360.webp'}
   ],
   socials: {
     instagram:'https://www.instagram.com/itsscrezi/',
@@ -995,11 +995,17 @@ function attachCover(track, cover, image) {
     image.hidden = false;
     cover.classList.add('has-cover');
     image.onerror = () => {
+      // If the small version is missing, the normal cover is tried first.
+      if (image.srcset) { image.removeAttribute('srcset'); image.src = track.cover; return; }
       image.hidden = true;
       cover.classList.remove('has-cover');
       image.removeAttribute('loading');
       lookup();
     };
+    if (track.coverSmall) {
+      image.sizes = '(max-width: 620px) 45vw, 520px';
+      image.srcset = `${track.coverSmall} 360w, ${track.cover} 600w`;
+    }
     image.src = track.cover;
     return;
   }
