@@ -638,8 +638,8 @@ main{flex:1}
   <header class="site-header">
     <a class="wordmark" href="/" id="homeLink" aria-label="CREZI home">CREZI<span>.</span></a>
     <nav class="desktop-nav" aria-label="Legal pages">
-      <a href="#imprint" data-legal-nav="imprint">Imprint</a>
-      <a href="#privacy" data-legal-nav="privacy">Privacy Policy</a>
+      <a href="/privacy.html" data-legal-nav="imprint">Imprint</a>
+      <a href="/privacy.html" data-legal-nav="privacy">Privacy Policy</a>
     </nav>
     <div class="header-actions">
       <div class="language-wrap"><div class="language-visual" id="languageHolder"></div></div>
@@ -1105,8 +1105,9 @@ panel.addEventListener('close', () => {
 
 $('#year').textContent = new Date().getFullYear();
 applyLanguage(start);
+const initialTab = location.hash === '#imprint' ? 'imprint' : 'privacy';
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-showTab('privacy');
+showTab(initialTab);
   </script>
   <script>(function(){var d=0;function go(){if(d)return;d=1;var l=document.createElement("style");l.textContent="@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(dm-sans.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400 700;font-display:swap;src:url(space-grotesk.woff2) format('woff2')}";document.head.appendChild(l)}addEventListener("load",function(){try{new PerformanceObserver(function(){setTimeout(go,400)}).observe({type:"largest-contentful-paint",buffered:true})}catch(e){}setTimeout(go,2500)})})()</script>
   <noscript><style>@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(dm-sans.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400 700;font-display:swap;src:url(space-grotesk.woff2) format('woff2')}</style></noscript>
