@@ -604,14 +604,7 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
 @keyframes toast-rise{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .link-done::after{transform:scaleX(0)}
 .link-box.is-copied .link-done::after{animation:toast-rise 1.8s linear forwards!important}
-  #crumb{align-self:flex-end;margin:0 0 .15em 10px;color:var(--muted);font-family:Arial,sans-serif;font-size:.72rem;font-weight:400;letter-spacing:.04em;text-transform:lowercase;white-space:nowrap}
-.wordmark #crumb{color:var(--muted)}
-#crumb.is-new{animation:crumb-in .45s ease}
-@keyframes crumb-in{from{opacity:0;transform:translateY(5px)}}
-@media (max-width:350px){#crumb{margin-left:6px;font-size:.62rem}}
-@media (prefers-reduced-motion:reduce){#crumb.is-new{animation:none}}
-:root[data-motion="off"] #crumb.is-new{animation:none}
-/* softer beats */
+  /* softer beats */
 #beatFilterPanel .beat-filter-label{margin:4px 0 6px;color:var(--muted);font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
 #beats .carousel-controls button{border-radius:50%}
 #beats .beat-card{border-radius:18px;border-color:transparent;padding:18px;gap:14px;transition:border-color .4s ease,transform .45s cubic-bezier(.34,1.4,.55,1),box-shadow .4s ease}
@@ -644,7 +637,7 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
 </head>
 <body>
   <header class="site-header">
-    <a class="wordmark" href="#home" aria-label="CREZI home">CREZI<span>.</span><small id="crumb" aria-hidden="true"></small></a>
+    <a class="wordmark" href="#home" aria-label="CREZI home">CREZI<span>.</span></a>
     <nav class="desktop-nav" aria-label="Main navigation" data-i18n-aria="mainNavigation">
       <a href="#home" data-i18n="home">Home</a>
       <a href="#discography" data-i18n="discography">Music</a>
@@ -1183,7 +1176,6 @@ function applyLanguage(next) {
   if (story) story.textContent = (content.aboutStoryTranslations && (content.aboutStoryTranslations[language] || content.aboutStoryTranslations.en)) || t('tagline');
   safeSet('crezi-language', language);
   history.replaceState(history.state, '', addressFor(sectionInAddress()));
-  $('#crumb').textContent = [language, sectionInAddress()].filter(Boolean).join(' / ');
   refreshPicker();
   ensureTicker();
   renderMusic();
@@ -1940,22 +1932,12 @@ document.addEventListener('click', (event) => {
   if (!SECTIONS[id]) { target.setAttribute('tabindex', '-1'); target.focus(); return; }
   const path = addressFor(PAGE_PATHS[SECTIONS[id]]);
   if (location.pathname + location.search !== path) history.pushState(null, '', path);
-  showCrumb();
   goToSection(SECTIONS[id], true);
 });
 addEventListener('popstate', () => {
   history.replaceState(history.state, '', addressFor(sectionInAddress()));
   goToSection(SECTIONS[sectionInAddress()] || 'home', true);
 });
-function showCrumb() {
-  const crumb = $('#crumb');
-  const text = [language, sectionInAddress()].filter(Boolean).join(' / ');
-  if (crumb.textContent === text) return;
-  crumb.textContent = text;
-  crumb.classList.remove('is-new');
-  void crumb.offsetWidth;
-  crumb.classList.add('is-new');
-}
 let scrollQueued = false;
 addEventListener('scroll', () => {
   if (scrollQueued) return;
@@ -1967,14 +1949,12 @@ addEventListener('scroll', () => {
     const current = atEnd ? 'contact' : Object.keys(PAGE_PATHS).filter((id) => document.getElementById(id).getBoundingClientRect().top <= innerHeight * 0.4).pop() || 'home';
     const path = addressFor(PAGE_PATHS[current]);
     if (location.pathname + location.search !== path) history.replaceState(history.state, '', path);
-    showCrumb();
   }, 200);
 }, { passive: true });
 
 // Opening /?nl/beats (or an older /#beats link) goes straight to that section.
 const arrival = SECTIONS[ARRIVED.section];
 history.replaceState(null, '', addressFor(arrival ? PAGE_PATHS[arrival] : ''));
-showCrumb();
 if (arrival) {
   goToSection(arrival);
   addEventListener('load', () => setTimeout(() => goToSection(arrival), 400));
