@@ -853,15 +853,14 @@ function applyLanguage(next) {
   updateSettings();
 }
 
-function showTab(name, save) {
+function showTab(name) {
   ['imprint', 'privacy'].forEach((id) => {
     $('#' + id).hidden = id !== name;
     const link = $('[data-legal-nav="' + id + '"]');
     link.setAttribute('aria-current', id === name ? 'page' : 'false');
   });
-  if (save) history.replaceState(null, '', location.pathname + location.search + '#' + name);
 }
-document.querySelectorAll('[data-legal-nav]').forEach((link) => link.addEventListener('click', () => showTab(link.dataset.legalNav, true)));
+document.querySelectorAll('[data-legal-nav]').forEach((link) => link.addEventListener('click', (event) => { event.preventDefault(); showTab(link.dataset.legalNav); }));
 
 root.dataset.theme = safeGet('crezi-theme', 'dark');
 root.dataset.motion = safeGet('crezi-motion', matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on');
@@ -1106,7 +1105,8 @@ panel.addEventListener('close', () => {
 
 $('#year').textContent = new Date().getFullYear();
 applyLanguage(start);
-showTab(location.hash === '#imprint' ? 'imprint' : 'privacy', false);
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+showTab('privacy');
   </script>
   <script>(function(){var d=0;function go(){if(d)return;d=1;var l=document.createElement("style");l.textContent="@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(dm-sans.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400 700;font-display:swap;src:url(space-grotesk.woff2) format('woff2')}";document.head.appendChild(l)}addEventListener("load",function(){try{new PerformanceObserver(function(){setTimeout(go,400)}).observe({type:"largest-contentful-paint",buffered:true})}catch(e){}setTimeout(go,2500)})})()</script>
   <noscript><style>@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(dm-sans.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400 700;font-display:swap;src:url(space-grotesk.woff2) format('woff2')}</style></noscript>
