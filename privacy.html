@@ -642,12 +642,9 @@ main{flex:1}
 <body>
   <header class="site-header">
     <a class="wordmark" href="/" id="homeLink" aria-label="CREZI home">CREZI<span>.</span></a>
-    <nav class="desktop-nav" aria-label="Main navigation" data-i18n-aria="mainNavigation">
-      <a href="/" data-nav="" data-i18n="home">Home</a>
-      <a href="/" data-nav="music" data-i18n="discography">Music</a>
-      <a href="/" data-nav="beats" data-i18n="beats">Beats</a>
-      <a href="/" data-nav="about" data-i18n="about">About</a>
-      <a href="/" data-nav="contact" data-i18n="contact">Contact</a>
+    <nav class="desktop-nav" aria-label="Legal pages">
+      <a href="#imprint" data-legal-nav="imprint">Imprint</a>
+      <a href="#privacy" data-legal-nav="privacy">Privacy Policy</a>
     </nav>
     <div class="header-actions">
       <div class="language-wrap"><div class="language-visual" id="languageHolder"></div></div>
@@ -877,6 +874,7 @@ function showTab(name, save) {
   if (save) history.replaceState(null, '', location.pathname + location.search + '#' + name);
 }
 document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab, true)));
+document.querySelectorAll('[data-legal-nav]').forEach((link) => link.addEventListener('click', () => showTab(link.dataset.legalNav, true)));
 
 root.dataset.theme = safeGet('crezi-theme', 'dark');
 root.dataset.motion = safeGet('crezi-motion', matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on');
