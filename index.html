@@ -604,7 +604,14 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
 @keyframes toast-rise{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .link-done::after{transform:scaleX(0)}
 .link-box.is-copied .link-done::after{animation:toast-rise 1.8s linear forwards!important}
-  /* softer beats */
+  #crumb{align-self:flex-end;margin:0 0 .15em 10px;color:var(--muted);font-family:Arial,sans-serif;font-size:.72rem;font-weight:400;letter-spacing:.04em;text-transform:lowercase;white-space:nowrap}
+.wordmark #crumb{color:var(--muted)}
+#crumb.is-new{animation:crumb-in .45s ease}
+@keyframes crumb-in{from{opacity:0;transform:translateY(5px)}}
+@media (max-width:350px){#crumb{margin-left:6px;font-size:.62rem}}
+@media (prefers-reduced-motion:reduce){#crumb.is-new{animation:none}}
+:root[data-motion="off"] #crumb.is-new{animation:none}
+/* softer beats */
 #beatFilterPanel .beat-filter-label{margin:4px 0 6px;color:var(--muted);font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
 #beats .carousel-controls button{border-radius:50%}
 #beats .beat-card{border-radius:18px;border-color:transparent;padding:18px;gap:14px;transition:border-color .4s ease,transform .45s cubic-bezier(.34,1.4,.55,1),box-shadow .4s ease}
@@ -637,7 +644,7 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
 </head>
 <body>
   <header class="site-header">
-    <a class="wordmark" href="#home" aria-label="CREZI home">CREZI<span>.</span></a>
+    <a class="wordmark" href="#home" aria-label="CREZI home">CREZI<span>.</span><small id="crumb" aria-hidden="true"></small></a>
     <nav class="desktop-nav" aria-label="Main navigation" data-i18n-aria="mainNavigation">
       <a href="#home" data-i18n="home">Home</a>
       <a href="#discography" data-i18n="discography">Music</a>
@@ -1176,6 +1183,7 @@ function applyLanguage(next) {
   if (story) story.textContent = (content.aboutStoryTranslations && (content.aboutStoryTranslations[language] || content.aboutStoryTranslations.en)) || t('tagline');
   safeSet('crezi-language', language);
   history.replaceState(history.state, '', addressFor(sectionInAddress()));
+  $('#crumb').textContent = [language, sectionInAddress()].filter(Boolean).join(' / ');
   refreshPicker();
   ensureTicker();
   renderMusic();
@@ -1214,6 +1222,7 @@ $('#settingsClose').addEventListener('click', () => panel.close());
 $('#settingsDone').addEventListener('click', () => panel.close());
 panel.addEventListener('click', (event) => { if (event.target === panel) panel.close(); });
 $('#shareToggle').addEventListener('click', (event) => {
+  refreshShare();
   const open = $('#shareBox').classList.toggle('is-open');
   event.currentTarget.setAttribute('aria-expanded', String(open));
   if (!open) showLinkBox(false);
@@ -1231,6 +1240,69 @@ function copyFallback(text) {
   area.remove();
   return ok;
 }
+/* QR code for any address of this site (QR version 3, error level M, up to 42 characters). */
+function qrPath(text) {
+  const size = 29, quiet = 4;
+  const bytes = Array.from(new TextEncoder().encode(text));
+  if (bytes.length > 42) return '';
+  const bits = [];
+  const push = (value, length) => { for (let i = length - 1; i >= 0; i--) bits.push((value >> i) & 1); };
+  push(4, 4); push(bytes.length, 8); bytes.forEach((b) => push(b, 8)); push(0, 4);
+  while (bits.length % 8) bits.push(0);
+  const data = [];
+  for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  for (let pad = 236; data.length < 44; pad ^= 236 ^ 17) data.push(pad);
+  const multiply = (a, b) => { let r = 0; for (let i = 7; i >= 0; i--) { r = (r << 1) ^ ((r >> 7) * 285); r ^= ((b >> i) & 1) * a; } return r; };
+  const divisor = Array(26).fill(0); divisor[25] = 1;
+  for (let i = 0, root = 1; i < 26; i++, root = multiply(root, 2)) for (let j = 0; j < 26; j++) divisor[j] = multiply(divisor[j], root) ^ (divisor[j + 1] || 0);
+  const ecc = Array(26).fill(0);
+  data.forEach((b) => { const factor = b ^ ecc.shift(); ecc.push(0); divisor.forEach((d, i) => { ecc[i] ^= multiply(d, factor); }); });
+  const grid = Array.from({ length: size }, () => Array(size).fill(null));
+  const set = (x, y, dark) => { if (x >= 0 && y >= 0 && x < size && y < size) grid[y][x] = dark ? 1 : 0; };
+  [[3, 3], [size - 4, 3], [3, size - 4]].forEach(([cx, cy]) => { for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const d = Math.max(Math.abs(x), Math.abs(y)); set(cx + x, cy + y, d !== 2 && d !== 4); } });
+  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) set(22 + x, 22 + y, Math.max(Math.abs(x), Math.abs(y)) !== 1);
+  for (let i = 8; i < size - 8; i++) { set(i, 6, i % 2 === 0); set(6, i, i % 2 === 0); }
+  const format = (i) => (0x5412 >> i) & 1;
+  for (let i = 0; i <= 5; i++) set(8, i, format(i));
+  set(8, 7, format(6)); set(8, 8, format(7)); set(7, 8, format(8));
+  for (let i = 9; i < 15; i++) set(14 - i, 8, format(i));
+  for (let i = 0; i < 8; i++) set(size - 1 - i, 8, format(i));
+  for (let i = 8; i < 15; i++) set(8, size - 15 + i, format(i));
+  set(8, size - 8, 1);
+  const stream = [...data, ...ecc];
+  let n = 0;
+  for (let right = size - 1; right > 0; right -= 2) {
+    if (right === 6) right = 5;
+    for (let step = 0; step < size; step++) {
+      const y = ((right + 1) & 2) === 0 ? size - 1 - step : step;
+      for (const x of [right, right - 1]) {
+        if (grid[y][x] !== null) continue;
+        const bit = n < stream.length * 8 ? (stream[n >> 3] >> (7 - (n & 7))) & 1 : 0;
+        grid[y][x] = bit ^ ((x + y) % 2 === 0 ? 1 : 0);
+        n++;
+      }
+    }
+  }
+  let path = '';
+  grid.forEach((row, y) => row.forEach((dark, x) => { if (dark) path += `M${x + quiet} ${y + quiet}h1v1h-1z`; }));
+  return path;
+}
+/* Share, Copy link and the QR code always point to the page you are looking at. */
+const shareAddress = () => SITE_URL.replace(/\/$/, '') + addressFor(sectionInAddress());
+function refreshShare() {
+  const address = shareAddress(), path = qrPath(address), svg = $('#qrCode');
+  $('#linkField').textContent = address;
+  if (!path) return;
+  svg.setAttribute('viewBox', '0 0 37 37');
+  svg.querySelector('rect').setAttribute('width', 37);
+  svg.querySelector('rect').setAttribute('height', 37);
+  svg.querySelector('path').setAttribute('d', path);
+  svg.setAttribute('aria-label', `QR code: ${address}`);
+  svg.style.display = '';
+  $('#qrImage').hidden = true;
+  $('#qrImage').alt = `QR code: ${address}`;
+  $('#qrHint').hidden = true;
+}
 function resetCopy() {
   clearTimeout(copyTimer);
   $('#linkBox').classList.remove('is-copied');
@@ -1245,7 +1317,8 @@ function showLinkBox(open) {
 async function copyLink(button) {
   resetCopy();
   let ok = false;
-  try { await navigator.clipboard.writeText(SITE_URL); ok = true; } catch { ok = copyFallback(SITE_URL); button.focus(); }
+  const address = shareAddress();
+  try { await navigator.clipboard.writeText(address); ok = true; } catch { ok = copyFallback(address); button.focus(); }
   const status = $('#shareStatus');
   status.textContent = ok ? t('copied') : t('copyFailed');
   status.classList.toggle('is-quiet', ok);
@@ -1867,15 +1940,41 @@ document.addEventListener('click', (event) => {
   if (!SECTIONS[id]) { target.setAttribute('tabindex', '-1'); target.focus(); return; }
   const path = addressFor(PAGE_PATHS[SECTIONS[id]]);
   if (location.pathname + location.search !== path) history.pushState(null, '', path);
+  showCrumb();
   goToSection(SECTIONS[id], true);
 });
 addEventListener('popstate', () => {
   history.replaceState(history.state, '', addressFor(sectionInAddress()));
   goToSection(SECTIONS[sectionInAddress()] || 'home', true);
 });
+function showCrumb() {
+  const crumb = $('#crumb');
+  const text = [language, sectionInAddress()].filter(Boolean).join(' / ');
+  if (crumb.textContent === text) return;
+  crumb.textContent = text;
+  crumb.classList.remove('is-new');
+  void crumb.offsetWidth;
+  crumb.classList.add('is-new');
+}
+let scrollQueued = false;
+addEventListener('scroll', () => {
+  if (scrollQueued) return;
+  scrollQueued = true;
+  setTimeout(() => {
+    scrollQueued = false;
+    if (document.querySelector('dialog[open]')) return;
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    const current = atEnd ? 'contact' : Object.keys(PAGE_PATHS).filter((id) => document.getElementById(id).getBoundingClientRect().top <= innerHeight * 0.4).pop() || 'home';
+    const path = addressFor(PAGE_PATHS[current]);
+    if (location.pathname + location.search !== path) history.replaceState(history.state, '', path);
+    showCrumb();
+  }, 200);
+}, { passive: true });
+
 // Opening /?nl/beats (or an older /#beats link) goes straight to that section.
 const arrival = SECTIONS[ARRIVED.section];
 history.replaceState(null, '', addressFor(arrival ? PAGE_PATHS[arrival] : ''));
+showCrumb();
 if (arrival) {
   goToSection(arrival);
   addEventListener('load', () => setTimeout(() => goToSection(arrival), 400));
