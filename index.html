@@ -1153,7 +1153,19 @@ function renderPhotoCarousel() {
   paint();
 }
 
+const FIRST_ADDRESS = location.href.split('#')[0]; // the address changes later, script errors keep this one
 /* ---------- Language ---------- */
+// The address bar shows the language and section: /?nl, /?nl/beats, /?sq/music ...
+// Everything after "?" still loads this same page, so a refresh never gives a 404.
+function readAddress() {
+  const match = location.search.match(/^\?(en|nl|fr|sq|de)(?:\/(music|beats|about|contact))?\/?(?=&|$)/);
+  if (match) return { lang: match[1], section: match[2] || '' };
+  const query = new URLSearchParams(location.search);
+  return { lang: query.get('lang'), section: query.get('go') || location.hash.slice(1) };
+}
+const ARRIVED = readAddress();
+function sectionInAddress() { return readAddress().section; }
+function addressFor(section) { return '/?' + language + (['music', 'beats', 'about', 'contact'].includes(section) ? '/' + section : ''); }
 function applyLanguage(next) {
   language = translations[next] ? next : 'en';
   document.documentElement.lang = language;
@@ -1163,6 +1175,7 @@ function applyLanguage(next) {
   const story = $('[data-about-story]');
   if (story) story.textContent = (content.aboutStoryTranslations && (content.aboutStoryTranslations[language] || content.aboutStoryTranslations.en)) || t('tagline');
   safeSet('crezi-language', language);
+  history.replaceState(history.state, '', addressFor(sectionInAddress()));
   refreshPicker();
   ensureTicker();
   renderMusic();
@@ -1748,7 +1761,7 @@ addEventListener('online', () => { if (oopsKind === 'offline') oops.close(); });
 // Only errors from this page's own code count; ad blockers and other outside scripts are ignored.
 let bugShown = false;
 addEventListener('error', (event) => {
-  if (bugShown || !event.error || event.filename.split('#')[0] !== location.href.split('#')[0]) return;
+  if (bugShown || !event.error || event.filename.split('#')[0] !== FIRST_ADDRESS) return;
   bugShown = true; showOops('bug');
 });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
@@ -1833,13 +1846,13 @@ panel.addEventListener('close', () => {
 
 /* ---------- Start ---------- */
 installLanguagePicker();
-applyLanguage(safeGet('crezi-language', 'en'));
+applyLanguage(ARRIVED.lang || safeGet('crezi-language', 'en'));
 renderPhotoCarousel();
 if (!navigator.onLine) showOops('offline');
 
-/* Menu links show /home, /music, /beats, /about or /contact, without #. After a refresh, 404.html sends the visitor back here. */
-const PAGE_PATHS = { home: 'home', discography: 'music', beats: 'beats', about: 'about', contact: 'contact' };
+/* Menu links scroll to their section and update the address, without #. */
 const SECTIONS = { home: 'home', music: 'discography', discography: 'discography', beats: 'beats', about: 'about', contact: 'contact' };
+const PAGE_PATHS = { home: '', discography: 'music', beats: 'beats', about: 'about', contact: 'contact' };
 function goToSection(id, smooth) {
   if (id === 'beats') wakeBeats();
   document.getElementById(id).scrollIntoView({ behavior: smooth && document.documentElement.dataset.motion !== 'off' ? 'smooth' : 'instant' });
@@ -1848,17 +1861,22 @@ document.addEventListener('click', (event) => {
   const link = event.target.closest('a[href^="#"]');
   if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey) return;
   const id = link.getAttribute('href').slice(1);
-  if (!SECTIONS[id]) return;
+  const target = document.getElementById(SECTIONS[id] || id);
+  if (!target) return;
   event.preventDefault();
-  const path = '/' + PAGE_PATHS[SECTIONS[id]];
-  if (location.pathname !== path) history.pushState(null, '', path);
+  if (!SECTIONS[id]) { target.setAttribute('tabindex', '-1'); target.focus(); return; }
+  const path = addressFor(PAGE_PATHS[SECTIONS[id]]);
+  if (location.pathname + location.search !== path) history.pushState(null, '', path);
   goToSection(SECTIONS[id], true);
 });
-addEventListener('popstate', () => goToSection(SECTIONS[location.pathname.replace(/\//g, '')] || 'home', true));
-// Older links such as /#beats still land on the right section.
-const arrival = SECTIONS[new URLSearchParams(location.search).get('go') || location.hash.slice(1)];
+addEventListener('popstate', () => {
+  history.replaceState(history.state, '', addressFor(sectionInAddress()));
+  goToSection(SECTIONS[sectionInAddress()] || 'home', true);
+});
+// Opening /?nl/beats (or an older /#beats link) goes straight to that section.
+const arrival = SECTIONS[ARRIVED.section];
+history.replaceState(null, '', addressFor(arrival ? PAGE_PATHS[arrival] : ''));
 if (arrival) {
-  history.replaceState(null, '', '/' + PAGE_PATHS[arrival]);
   goToSection(arrival);
   addEventListener('load', () => setTimeout(() => goToSection(arrival), 400));
 }
