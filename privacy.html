@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>try{if(localStorage.getItem('crezi-pc')==='on'&&screen.width<900)document.querySelector('meta[name=viewport]').content='width=1180'}catch(e){}</script>
+  <meta name="theme-color" content="#0b0b0b">
+  <title>CREZI</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('crezi-theme')||'dark';var m=localStorage.getItem('crezi-motion');if(m)document.documentElement.dataset.motion=m}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" href="/favicon-96.png" sizes="96x96">
+  <link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/favicon-192.png">
+  <style>
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(dm-sans.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400 700;font-display:swap;src:url(space-grotesk.woff2) format('woff2')}
+:root{--bg:#f2efe9;--bg-strong:#e9e1d9;--surface:#fff;--text:#121212;--muted:#5d5a56;--line:rgba(18,18,18,.12);--accent:#d81d1d;--accent-soft:rgba(216,29,29,.12);--header:rgba(242,239,233,.88);--shadow:0 28px 70px rgba(18,18,18,.08);--glide:cubic-bezier(.22,.7,.25,1);--spring:cubic-bezier(.34,1.4,.55,1)}
+:root[data-theme="dark"]{--bg:#0d0d0d;--bg-strong:#171717;--surface:#141414;--text:#f7f3ee;--muted:#b9b3ac;--line:rgba(255,255,255,.08);--accent:#ef3d3d;--accent-soft:rgba(239,61,61,.18);--header:rgba(13,13,13,.88);--shadow:0 28px 70px rgba(0,0,0,.28)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:"DM Sans",Arial,sans-serif;line-height:1.6;transition:background .2s ease,color .2s ease}
+a{color:inherit;text-decoration:none}
+button,select{font:inherit}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* header: same look as the main site, without the menu */
+.site-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;height:78px;background:var(--header);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:0 28px}
+.wordmark{font-family:"Space Grotesk",Arial,sans-serif;font-size:clamp(1.8rem,2vw,2.2rem);font-weight:700;letter-spacing:-.08em;line-height:1;text-transform:uppercase}
+.wordmark span{color:var(--accent)}
+.header-actions{display:flex;align-items:center;gap:12px}
+.icon-button{width:38px;height:38px;border-radius:0;border:1px solid var(--line);background:transparent;color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .5s var(--glide),border-color .5s var(--glide)}
+.icon-button:hover,.icon-button:focus-visible{background:var(--accent-soft);border-color:transparent}
+.icon-button svg{width:18px;height:18px}
+@media (max-width:620px){.site-header{padding:0 18px}.wordmark{font-size:1.85rem}.icon-button{width:40px;height:40px}}
+
+/* language picker */
+.language-visual{position:relative}
+.language-visual-toggle{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:border-color .5s var(--glide)}
+.language-visual-toggle:hover,.language-visual-toggle:focus-visible,.language-visual-toggle[aria-expanded="true"]{border-color:var(--accent);outline:none}
+.language-visual .flag{display:block;flex:none;width:22px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(127,127,127,.25)}
+.language-visual .chev{flex:none;width:12px;height:12px;stroke-width:2;transition:transform .45s var(--glide)}
+.language-visual-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.language-visual-menu{position:absolute;z-index:100;top:calc(100% + 8px);right:0;display:grid;min-width:170px;padding:6px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);opacity:0;translate:0 -8px;transition:opacity .35s ease,translate .45s var(--glide),display .45s allow-discrete}
+.language-visual-menu:not([hidden]){opacity:1;translate:0 0}
+@starting-style{.language-visual-menu:not([hidden]){opacity:0;translate:0 -8px}}
+.language-visual-option{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;background:transparent;color:var(--text);font-size:.8rem;text-align:left;cursor:pointer;transition:background .5s var(--glide)}
+.language-visual-option:hover,.language-visual-option:focus-visible{background:var(--accent-soft);outline:none}
+.language-visual-option[aria-selected="true"]{color:var(--accent)}
+@media (max-width:620px){.language-visual-toggle{min-height:40px;padding:0 8px;gap:6px}.language-visual-toggle .lang-name,.language-visual-toggle .chev{display:none}}
+
+/* settings panel */
+.settings-panel{width:min(520px,calc(100% - 28px));max-height:calc(100dvh - 28px);margin:auto;padding:0;border:1px solid var(--line);border-top:3px solid var(--accent);background:var(--surface);color:var(--text);box-shadow:0 30px 80px rgba(0,0,0,.45);overflow-y:auto}
+.settings-panel::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html:has(.settings-panel[open]){overflow:hidden}
+.settings-card{display:flex;flex-direction:column;padding:clamp(18px,4vw,30px)}
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.settings-head h2{margin:0;font:700 clamp(1.7rem,6vw,2.4rem)/1 "Space Grotesk",Arial,sans-serif;letter-spacing:-.06em;text-transform:uppercase;overflow-wrap:anywhere}
+.setting-row{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:62px;margin-bottom:12px;padding:0 18px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;text-align:left;cursor:pointer;transition:border-color .5s var(--glide)}
+.setting-row:hover,.setting-row:focus-visible{border-color:var(--accent)}
+.row-label{display:inline-flex;align-items:center;gap:12px}
+.row-label svg{flex:none;width:18px;height:18px}
+.icon-sun-s,:root[data-theme="light"] .icon-moon-s{display:none}
+:root[data-theme="light"] .icon-sun-s{display:block}
+.switch{position:relative;flex:none;width:48px;height:26px;border-radius:99px;background:rgba(128,128,128,.45);transition:background .35s var(--glide)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .45s var(--spring)}
+[aria-checked="true"] .switch,[data-on="true"] .switch{background:var(--accent)}
+[aria-checked="true"] .switch::after,[data-on="true"] .switch::after{transform:translateX(22px)}
+.settings-done{min-height:48px;margin-top:4px;border:1px solid var(--accent);background:#c81e1e;color:#fff;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background .5s var(--glide)}
+.settings-done:hover,.settings-done:focus-visible{background:#a9121a}
+@keyframes soft-pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.settings-panel[open]{animation:soft-pop .45s cubic-bezier(.34,1.3,.55,1)}
+
+/* page content */
+main{flex:1}
+.legal{width:min(760px,calc(100% - 48px));margin:0 auto;padding:clamp(40px,8vw,88px) 0 clamp(40px,7vw,72px);animation:rise .7s var(--glide)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 40px}
+.tab{width:auto;min-height:44px;margin:0;padding:0 18px;border:1px solid var(--line);border-radius:0;background:var(--bg);color:var(--text);font-size:.88rem;letter-spacing:.02em;cursor:pointer;transition:background .25s ease,border-color .25s ease,transform .35s cubic-bezier(.34,1.5,.55,1)}
+.tab:hover,.tab:focus-visible{border-color:var(--accent);outline:none}
+.tab:active{transform:scale(.94)}
+.tab[aria-selected="true"]{background:rgba(200,30,30,.18);border-color:#c81e1e;color:var(--text)}
+.legal section:not([hidden]){animation:rise .5s var(--glide)}
+.page-title{margin:0 0 28px;font:700 clamp(2.7rem,6vw,5rem)/.94 "Space Grotesk",Arial,sans-serif;letter-spacing:-.09em;text-transform:uppercase;overflow-wrap:anywhere}
+.legal h3{margin:34px 0 8px;font:700 1.08rem/1.3 "Space Grotesk",Arial,sans-serif;letter-spacing:-.02em}
+.legal p{margin:0 0 12px;color:var(--muted)}
+.legal p a{color:var(--text);border-bottom:1px solid var(--accent);transition:color .5s var(--glide)}
+.legal p a:hover,.legal p a:focus-visible{color:var(--accent)}
+.legal .updated{margin-top:26px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase}
+.back{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:50px;margin-top:40px;padding:12px 22px;border:1px solid var(--text);background:var(--text);color:var(--bg);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;transition:transform .5s var(--glide),background .5s var(--glide),border-color .5s var(--glide),color .5s var(--glide)}
+.back svg{width:16px;height:16px;stroke-width:2}
+.back:hover,.back:focus-visible{transform:translateY(-2px);border-color:var(--accent);background:var(--accent);color:#fff;outline:none}
+.site-footer{border-top:1px solid var(--line);padding:20px 28px;color:var(--muted);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+
+:root[data-motion="off"] *,:root[data-motion="off"] *::before,:root[data-motion="off"] *::after{transition:none!important;scroll-behavior:auto!important;animation-duration:1ms!important}
+@media (prefers-reduced-motion:reduce){.legal,.settings-panel[open]{animation:none}}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" id="homeLink" href="/" aria-label="CREZI home">CREZI<span>.</span></a>
+    <div class="header-actions">
+      <div class="language-visual" id="languageHolder"></div>
+      <button class="icon-button" id="settingsToggle" type="button" aria-haspopup="dialog" aria-controls="settingsPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+    </div>
+  </header>
+
+  <dialog class="settings-panel" id="settingsPanel" aria-labelledby="settingsHeading">
+    <div class="settings-card">
+      <div class="settings-head"><h2 id="settingsHeading"></h2><button class="icon-button" id="settingsClose" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+      <button class="setting-row" id="themeSwitch" type="button"><span class="row-label"><svg class="icon-moon-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="icon-sun-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><span id="themeLabel"></span></span><span class="switch" aria-hidden="true"></span></button>
+      <button class="setting-row" id="motionSwitch" type="button" role="switch" aria-checked="true"><span id="motionLabel"></span><span class="switch" aria-hidden="true"></span></button>
+      <button class="settings-done" id="settingsDone" type="button"></button>
+    </div>
+  </dialog>
+
+  <main>
+    <div class="legal">
+      <h1 class="visually-hidden">CREZI</h1>
+      <div class="tabs" role="tablist">
+        <button class="tab" id="tabImprint" type="button" role="tab" aria-controls="imprint" data-tab="imprint"></button>
+        <button class="tab" id="tabPrivacy" type="button" role="tab" aria-controls="privacy" data-tab="privacy"></button>
+      </div>
+      <section id="imprint" role="tabpanel" aria-labelledby="tabImprint" hidden></section>
+      <section id="privacy" role="tabpanel" aria-labelledby="tabPrivacy" hidden></section>
+      <a class="back" id="backHome" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg><span id="backLabel"></span></a>
+    </div>
+  </main>
+  <footer class="site-footer">© <span id="year"></span> CREZI</footer>
+
+  <script>
+const $ = (s) => document.querySelector(s);
+const root = document.documentElement;
+function safeGet(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch { return fallback; } }
+function safeSet(key, value) { try { localStorage.setItem(key, value); } catch {} }
+
+const MAIL = '<a href="mailto:crezi.forms@gmail.com">crezi.forms@gmail.com</a>';
+const DPA_NL = '<a href="https://www.gegevensbeschermingsautoriteit.be" target="_blank" rel="noopener noreferrer">gegevensbeschermingsautoriteit.be</a>';
+const DPA_FR = '<a href="https://www.autoriteprotectiondonnees.be" target="_blank" rel="noopener noreferrer">autoriteprotectiondonnees.be</a>';
+
+const TEXT = {
+  en: {
+    settings: 'Settings', close: 'Close', animations: 'Animations', done: 'Done', dark: 'Dark mode', light: 'Light mode', choose: 'Choose language',
+    imprint: 'Imprint', privacy: 'Privacy Policy', back: 'Back to home', updated: 'Last changed: 5 December 2026',
+    imprintBody: ['<strong>CREZI</strong>, independent Albanian music producer and artist.', 'Sint-Niklaas, Belgium.', 'Contact: ' + MAIL],
+    sections: [
+      ['Overview', ['This page explains what happens to your data when you visit this site. Personal data is any data that can identify you.', 'Responsible: CREZI, Sint-Niklaas, Belgium, ' + MAIL + '.', 'I only receive the data you send me yourself through the contact form. Your browser also sends technical data to the hosting provider so the pages can be shown. I use your data only to show this site and to reply to your message.']],
+      ['Hosting', ['This site runs on GitHub Pages (GitHub, a Microsoft company, USA). When you open the site, GitHub can process technical data such as your IP address and the time of your visit to deliver the pages. The beat list and the beat previews are also loaded from GitHub. I cannot see this data myself.', 'Legal basis: my legitimate interest in running a fast and secure site (Art. 6(1)(f) GDPR).']],
+      ['Contact form', ['If you use the form, I process your name, email address, the topic you choose and your message. The form works through Google (Google Apps Script), so Google processes your message technically, also outside the EU. You get an automatic reply at the address you entered.', 'I use your data only to reply to you, never for advertising, and I do not pass it on. Legal basis: my legitimate interest in answering questions or preparing a collaboration (Art. 6(1)(b) and (f) GDPR). I keep messages as long as needed to reply.']],
+      ['Other services', ['Spotify: the player only loads when you press Listen on a song. Spotify can then process data such as your IP address and set cookies, under its own privacy policy.', 'Flag icon: the Albanian flag in the language menu is loaded from the jsDelivr CDN when it is shown.', 'Links to Instagram, TikTok, YouTube and Spotify only share data once you click them.']],
+      ['Cookies and storage', ['This site sets no cookies and uses no analytics or tracking.', 'Your browser’s local storage saves your choices (language, light or dark mode, animations, sounds, computer view) and saved copies of the beat list and song covers, so the site loads faster. This stays on your device, I cannot see it, and you can delete it by clearing your browser data.']],
+      ['Your rights', ['You can ask me for access to your data, to correct it, delete it, restrict its processing or hand it over, and you can object to its processing. Email ' + MAIL + '. You can also file a complaint with the Belgian Data Protection Authority (' + DPA_NL + ').', 'Data sent over the internet, for example by email, can never be completely secure.']]
+    ]
+  },
+  nl: {
+    settings: 'Instellingen', close: 'Sluiten', animations: 'Animaties', done: 'Klaar', dark: 'Donkere modus', light: 'Lichte modus', choose: 'Kies een taal',
+    imprint: 'Colofon', privacy: 'Privacybeleid', back: 'Terug naar home', updated: 'Laatst gewijzigd: 5 december 2026',
+    imprintBody: ['<strong>CREZI</strong>, onafhankelijke Albanese muziekproducer en artiest.', 'Sint-Niklaas, België.', 'Contact: ' + MAIL],
+    sections: [
+      ['Kort overzicht', ['Hier lees je wat er met je gegevens gebeurt als je deze site bezoekt. Persoonsgegevens zijn gegevens waarmee je herkend kunt worden.', 'Verantwoordelijke: CREZI, Sint-Niklaas, België, ' + MAIL + '.', 'Ik ontvang alleen de gegevens die je zelf via het contactformulier naar me stuurt. Je browser stuurt ook technische gegevens naar de hostingdienst, zodat de pagina’s getoond kunnen worden. Ik gebruik je gegevens alleen om deze site te tonen en om je bericht te beantwoorden.']],
+      ['Hosting', ['Deze site staat op GitHub Pages (GitHub, een bedrijf van Microsoft, VS). Als je de site opent, kan GitHub technische gegevens zoals je IP-adres en het tijdstip van je bezoek verwerken om de pagina’s te leveren. De beatlijst en de beatpreviews worden ook via GitHub geladen. Ikzelf zie deze gegevens niet.', 'Rechtsgrond: mijn gerechtvaardigd belang om een snelle en veilige site aan te bieden (art. 6 lid 1 f AVG).']],
+      ['Contactformulier', ['Als je het formulier gebruikt, verwerk ik je naam, e-mailadres, het gekozen onderwerp en je bericht. Het formulier loopt via Google (Google Apps Script), dus Google verwerkt je bericht technisch, ook buiten de EU. Je krijgt automatisch een antwoord op het adres dat je invulde.', 'Ik gebruik je gegevens alleen om je te antwoorden, nooit voor reclame, en ik geef ze niet door. Rechtsgrond: mijn gerechtvaardigd belang om vragen te beantwoorden of een samenwerking voor te bereiden (art. 6 lid 1 b en f AVG). Ik bewaar berichten zolang dat nodig is om te antwoorden.']],
+      ['Andere diensten', ['Spotify: de speler laadt pas als je bij een nummer op Luisteren drukt. Spotify kan dan gegevens zoals je IP-adres verwerken en cookies plaatsen, volgens het eigen privacybeleid.', 'Vlagicoon: de Albanese vlag in het taalmenu wordt geladen via het jsDelivr-CDN wanneer hij getoond wordt.', 'Links naar Instagram, TikTok, YouTube en Spotify delen pas gegevens als je erop klikt.']],
+      ['Cookies en opslag', ['Deze site plaatst geen cookies en gebruikt geen analytics of tracking.', 'De lokale opslag van je browser bewaart je keuzes (taal, licht of donker, animaties, geluiden, computerweergave) en bewaarde kopieën van de beatlijst en de songcovers, zodat de site sneller laadt. Dit blijft op je toestel, ik zie het niet en je kunt het wissen door je browsergegevens te wissen.']],
+      ['Jouw rechten', ['Je mag me vragen om inzage in je gegevens, om ze te verbeteren, te wissen, de verwerking te beperken of ze over te dragen, en je mag bezwaar maken tegen de verwerking. Mail naar ' + MAIL + '. Je kunt ook een klacht indienen bij de Gegevensbeschermingsautoriteit (' + DPA_NL + ').', 'Gegevens die via internet worden verstuurd, bijvoorbeeld per e-mail, kunnen nooit helemaal veilig zijn.']]
+    ]
+  },
+  fr: {
+    settings: 'Réglages', close: 'Fermer', animations: 'Animations', done: 'Terminé', dark: 'Mode sombre', light: 'Mode clair', choose: 'Choisir la langue',
+    imprint: 'Mentions légales', privacy: 'Politique de confidentialité', back: 'Retour à l’accueil', updated: 'Dernière modification : 5 décembre 2026',
+    imprintBody: ['<strong>CREZI</strong>, producteur et artiste albanais indépendant.', 'Saint-Nicolas (Sint-Niklaas), Belgique.', 'Contact : ' + MAIL],
+    sections: [
+      ['Aperçu', ['Cette page explique ce qui arrive à vos données lorsque vous visitez ce site. Les données personnelles sont toutes les données qui permettent de vous identifier.', 'Responsable : CREZI, Sint-Niklaas, Belgique, ' + MAIL + '.', 'Je ne reçois que les données que vous m’envoyez vous-même via le formulaire de contact. Votre navigateur envoie aussi des données techniques à l’hébergeur pour afficher les pages. J’utilise vos données uniquement pour afficher ce site et répondre à votre message.']],
+      ['Hébergement', ['Ce site est hébergé sur GitHub Pages (GitHub, une société de Microsoft, États-Unis). Lorsque vous ouvrez le site, GitHub peut traiter des données techniques comme votre adresse IP et l’heure de votre visite pour fournir les pages. La liste des beats et les aperçus sont aussi chargés depuis GitHub. Je ne vois pas ces données moi-même.', 'Base juridique : mon intérêt légitime à proposer un site rapide et sûr (art. 6, par. 1, point f, RGPD).']],
+      ['Formulaire de contact', ['Si vous utilisez le formulaire, je traite votre nom, votre adresse e-mail, le sujet choisi et votre message. Le formulaire fonctionne via Google (Google Apps Script) : Google traite donc techniquement votre message, y compris hors de l’UE. Vous recevez une réponse automatique à l’adresse indiquée.', 'J’utilise vos données uniquement pour vous répondre, jamais pour de la publicité, et je ne les transmets pas. Base juridique : mon intérêt légitime à répondre aux questions ou à préparer une collaboration (art. 6, par. 1, points b et f, RGPD). Je conserve les messages aussi longtemps que nécessaire pour répondre.']],
+      ['Autres services', ['Spotify : le lecteur ne se charge que lorsque vous appuyez sur Écouter pour un titre. Spotify peut alors traiter des données comme votre adresse IP et déposer des cookies, selon sa propre politique de confidentialité.', 'Icône de drapeau : le drapeau albanais du menu de langue est chargé depuis le CDN jsDelivr lorsqu’il est affiché.', 'Les liens vers Instagram, TikTok, YouTube et Spotify ne partagent des données qu’une fois que vous cliquez dessus.']],
+      ['Cookies et stockage', ['Ce site ne dépose aucun cookie et n’utilise ni statistiques ni suivi.', 'Le stockage local de votre navigateur conserve vos choix (langue, mode clair ou sombre, animations, sons, vue ordinateur) ainsi que des copies de la liste des beats et des pochettes, pour que le site se charge plus vite. Cela reste sur votre appareil, je ne le vois pas, et vous pouvez l’effacer en supprimant les données de votre navigateur.']],
+      ['Vos droits', ['Vous pouvez me demander l’accès à vos données, leur rectification, leur effacement, la limitation de leur traitement ou leur transmission, et vous pouvez vous opposer à leur traitement. Écrivez à ' + MAIL + '. Vous pouvez aussi déposer une plainte auprès de l’Autorité de protection des données (' + DPA_FR + ').', 'Les données envoyées par internet, par exemple par e-mail, ne sont jamais totalement sécurisées.']]
+    ]
+  },
+  sq: {
+    settings: 'Cilësimet', close: 'Mbyll', animations: 'Animacionet', done: 'U krye', dark: 'Modaliteti i errët', light: 'Modaliteti i ndritshëm', choose: 'Zgjidh gjuhën',
+    imprint: 'Të dhënat ligjore', privacy: 'Politika e privatësisë', back: 'Kthehu në ballinë', updated: 'Ndryshuar së fundmi: 5 dhjetor 2026',
+    imprintBody: ['<strong>CREZI</strong>, producent dhe artist shqiptar i pavarur.', 'Sint-Niklaas, Belgjikë.', 'Kontakt: ' + MAIL],
+    sections: [
+      ['Përmbledhje', ['Kjo faqe shpjegon çfarë ndodh me të dhënat e tua kur vizitoni këtë faqe. Të dhëna personale janë të gjitha të dhënat që mund të të identifikojnë.', 'Përgjegjës: CREZI, Sint-Niklaas, Belgjikë, ' + MAIL + '.', 'Unë marr vetëm të dhënat që më dërgon vetë përmes formularit të kontaktit. Shfletuesi yt dërgon gjithashtu të dhëna teknike te ofruesi i hostimit, që faqet të shfaqen. I përdor të dhënat e tua vetëm për ta shfaqur këtë faqe dhe për t’iu përgjigjur mesazhit tënd.']],
+      ['Hostimi', ['Kjo faqe funksionon në GitHub Pages (GitHub, një kompani e Microsoft, SHBA). Kur e hap faqen, GitHub mund të përpunojë të dhëna teknike si adresa jote IP dhe koha e vizitës për t’i shfaqur faqet. Lista e beat-eve dhe pamjet paraprake ngarkohen gjithashtu nga GitHub. Unë vetë nuk i shoh këto të dhëna.', 'Baza ligjore: interesi im legjitim për të ofruar një faqe të shpejtë dhe të sigurt (neni 6, par. 1, shkronja f, GDPR).']],
+      ['Formulari i kontaktit', ['Nëse përdor formularin, përpunoj emrin, adresën e emailit, temën që zgjedh dhe mesazhin tënd. Formulari funksionon përmes Google (Google Apps Script), pra Google e përpunon mesazhin teknikisht, edhe jashtë BE-së. Merr një përgjigje automatike në adresën që shkrove.', 'I përdor të dhënat e tua vetëm për të të përgjigjur, kurrë për reklama, dhe nuk i ndaj me të tjerë. Baza ligjore: interesi im legjitim për të iu përgjigjur pyetjeve ose për të përgatitur një bashkëpunim (neni 6, par. 1, shkronjat b dhe f, GDPR). Mesazhet i ruaj sa kohë të nevojitet për të përgjigjur.']],
+      ['Shërbime të tjera', ['Spotify: luajtësi ngarkohet vetëm kur shtyp Dëgjo te një këngë. Spotify mund të përpunojë atëherë të dhëna si adresa jote IP dhe të vendosë cookies, sipas politikës së vet të privatësisë.', 'Ikona e flamurit: flamuri shqiptar në menynë e gjuhës ngarkohet nga CDN-ja jsDelivr kur shfaqet.', 'Lidhjet te Instagram, TikTok, YouTube dhe Spotify ndajnë të dhëna vetëm pasi t’i klikosh.']],
+      ['Cookies dhe ruajtja', ['Kjo faqe nuk vendos cookies dhe nuk përdor analitikë ose gjurmim.', 'Ruajtja lokale e shfletuesit tënd mban zgjedhjet e tua (gjuha, modaliteti i ndritshëm ose i errët, animacionet, tingujt, pamja e kompjuterit) dhe kopje të ruajtura të listës së beat-eve dhe të kopertinave, që faqja të ngarkohet më shpejt. Kjo mbetet në pajisjen tënde, unë nuk e shoh dhe mund ta fshish duke pastruar të dhënat e shfletuesit.']],
+      ['Të drejtat e tua', ['Mund të më kërkosh qasje në të dhënat e tua, korrigjimin, fshirjen, kufizimin e përpunimit ose transferimin e tyre, dhe mund të kundërshtosh përpunimin. Shkruaj te ' + MAIL + '. Mund të paraqesësh edhe ankesë te Autoriteti belg për Mbrojtjen e të Dhënave (' + DPA_NL + ').', 'Të dhënat që dërgohen përmes internetit, për shembull me email, nuk mund të jenë kurrë plotësisht të sigurta.']]
+    ]
+  },
+  de: {
+    settings: 'Einstellungen', close: 'Schließen', animations: 'Animationen', done: 'Fertig', dark: 'Dunkelmodus', light: 'Hellmodus', choose: 'Sprache wählen',
+    imprint: 'Impressum', privacy: 'Datenschutzerklärung', back: 'Zurück zur Startseite', updated: 'Zuletzt geändert: 5. Dezember 2026',
+    imprintBody: ['<strong>CREZI</strong>, unabhängiger albanischer Musikproduzent und Künstler.', 'Sint-Niklaas, Belgien.', 'Kontakt: ' + MAIL],
+    sections: [
+      ['Überblick', ['Diese Seite erklärt, was mit deinen Daten passiert, wenn du diese Website besuchst. Personenbezogene Daten sind alle Daten, mit denen du identifiziert werden kannst.', 'Verantwortlich: CREZI, Sint-Niklaas, Belgien, ' + MAIL + '.', 'Ich erhalte nur die Daten, die du mir selbst über das Kontaktformular schickst. Dein Browser sendet außerdem technische Daten an den Hosting-Anbieter, damit die Seiten angezeigt werden können. Ich verwende deine Daten nur, um diese Website anzuzeigen und deine Nachricht zu beantworten.']],
+      ['Hosting', ['Diese Website läuft auf GitHub Pages (GitHub, ein Unternehmen von Microsoft, USA). Wenn du die Website öffnest, kann GitHub technische Daten wie deine IP-Adresse und den Zeitpunkt deines Besuchs verarbeiten, um die Seiten auszuliefern. Die Beat-Liste und die Beat-Vorschauen werden ebenfalls von GitHub geladen. Ich selbst sehe diese Daten nicht.', 'Rechtsgrundlage: mein berechtigtes Interesse an einer schnellen und sicheren Website (Art. 6 Abs. 1 lit. f DSGVO).']],
+      ['Kontaktformular', ['Wenn du das Formular nutzt, verarbeite ich deinen Namen, deine E-Mail-Adresse, das gewählte Thema und deine Nachricht. Das Formular läuft über Google (Google Apps Script), Google verarbeitet deine Nachricht also technisch, auch außerhalb der EU. Du erhältst eine automatische Antwort an die angegebene Adresse.', 'Ich verwende deine Daten nur, um dir zu antworten, nie für Werbung, und gebe sie nicht weiter. Rechtsgrundlage: mein berechtigtes Interesse, Fragen zu beantworten oder eine Zusammenarbeit vorzubereiten (Art. 6 Abs. 1 lit. b und f DSGVO). Nachrichten bewahre ich so lange auf, wie es für die Antwort nötig ist.']],
+      ['Weitere Dienste', ['Spotify: Der Player lädt erst, wenn du bei einem Song auf Anhören drückst. Spotify kann dann Daten wie deine IP-Adresse verarbeiten und Cookies setzen, gemäß der eigenen Datenschutzerklärung.', 'Flaggensymbol: Die albanische Flagge im Sprachmenü wird vom jsDelivr-CDN geladen, wenn sie angezeigt wird.', 'Links zu Instagram, TikTok, YouTube und Spotify geben erst Daten weiter, wenn du sie anklickst.']],
+      ['Cookies und Speicher', ['Diese Website setzt keine Cookies und nutzt keine Analyse oder Tracking.', 'Der lokale Speicher deines Browsers merkt sich deine Auswahl (Sprache, hell oder dunkel, Animationen, Töne, Computeransicht) sowie gespeicherte Kopien der Beat-Liste und der Song-Cover, damit die Seite schneller lädt. Das bleibt auf deinem Gerät, ich sehe es nicht, und du kannst es löschen, indem du deine Browserdaten löschst.']],
+      ['Deine Rechte', ['Du kannst von mir Auskunft über deine Daten, Berichtigung, Löschung, Einschränkung der Verarbeitung oder Übertragung verlangen und der Verarbeitung widersprechen. Schreib an ' + MAIL + '. Du kannst dich außerdem bei der belgischen Datenschutzbehörde beschweren (' + DPA_NL + ').', 'Daten, die über das Internet gesendet werden, zum Beispiel per E-Mail, können nie vollständig sicher sein.']]
+    ]
+  }
+};
+
+const languageNames = { en: 'English', nl: 'Nederlands', fr: 'Français', sq: 'Shqip', de: 'Deutsch' };
+const flagSvg = {
+  en: '<svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#18316b"/><path d="M0 0l24 16M24 0L0 16" stroke="#fff" stroke-width="4"/><path d="M0 0l24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.7"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="6"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="2.6"/></svg>',
+  nl: '<svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="5.34" fill="#ae1c28"/><rect y="5.33" width="24" height="5.34" fill="#fff"/><rect y="10.66" width="24" height="5.34" fill="#21468b"/></svg>',
+  fr: '<svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="8" height="16" fill="#002395"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ed2939"/></svg>',
+  sq: '<img class="flag" src="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.3.2/flags/4x3/al.svg" alt="" width="22" height="15" loading="lazy" decoding="async" style="object-fit:cover">',
+  de: '<svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="5.34" fill="#111"/><rect y="5.33" width="24" height="5.34" fill="#d00"/><rect y="10.66" width="24" height="5.34" fill="#ffce00"/></svg>'
+};
+const CHEVRON = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
+
+// Language: ?nl in the address wins, then the choice saved on the main page.
+let language = 'en';
+const fromAddress = location.search.match(/^\?(en|nl|fr|sq|de)\b/);
+const start = fromAddress ? fromAddress[1] : safeGet('crezi-language', 'en');
+const T = () => TEXT[language];
+
+const holder = $('#languageHolder');
+const toggle = document.createElement('button');
+toggle.type = 'button';
+toggle.className = 'language-visual-toggle';
+toggle.setAttribute('aria-haspopup', 'listbox');
+toggle.setAttribute('aria-expanded', 'false');
+const menu = document.createElement('div');
+menu.className = 'language-visual-menu';
+menu.setAttribute('role', 'listbox');
+menu.hidden = true;
+const closeMenu = () => { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); };
+Object.keys(languageNames).forEach((code) => {
+  const option = document.createElement('button');
+  option.type = 'button';
+  option.className = 'language-visual-option';
+  option.dataset.code = code;
+  option.setAttribute('role', 'option');
+  option.innerHTML = flagSvg[code] + '<span>' + languageNames[code] + '</span>';
+  option.addEventListener('click', () => { closeMenu(); toggle.focus(); applyLanguage(code); });
+  menu.appendChild(option);
+});
+toggle.addEventListener('click', () => { menu.hidden = !menu.hidden; toggle.setAttribute('aria-expanded', String(!menu.hidden)); });
+document.addEventListener('click', (event) => { if (!holder.contains(event.target)) closeMenu(); });
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
+holder.append(toggle, menu);
+
+function updateSettings() {
+  const dark = root.dataset.theme === 'dark';
+  $('#themeSwitch').dataset.on = String(dark);
+  $('#themeLabel').textContent = dark ? T().dark : T().light;
+  $('#motionSwitch').setAttribute('aria-checked', String(root.dataset.motion === 'on'));
+}
+
+function applyLanguage(next) {
+  language = TEXT[next] ? next : 'en';
+  const x = T();
+  root.lang = language;
+  safeSet('crezi-language', language);
+  toggle.innerHTML = flagSvg[language] + '<span class="lang-name">' + languageNames[language] + '</span>' + CHEVRON;
+  toggle.setAttribute('aria-label', x.choose + ': ' + languageNames[language]);
+  menu.querySelectorAll('.language-visual-option').forEach((o) => o.setAttribute('aria-selected', String(o.dataset.code === language)));
+
+  $('#tabImprint').textContent = x.imprint;
+  $('#tabPrivacy').textContent = x.privacy;
+  $('#imprint').innerHTML = '<h2 class="page-title">' + x.imprint + '</h2>' + x.imprintBody.map((p) => '<p>' + p + '</p>').join('');
+  $('#privacy').innerHTML = '<h2 class="page-title">' + x.privacy + '</h2>' +
+    x.sections.map((s) => '<h3>' + s[0] + '</h3>' + s[1].map((p) => '<p>' + p + '</p>').join('')).join('') +
+    '<p class="updated">' + x.updated + '</p>';
+
+  $('#settingsHeading').textContent = x.settings;
+  $('#settingsClose').setAttribute('aria-label', x.close);
+  $('#motionLabel').textContent = x.animations;
+  $('#settingsDone').textContent = x.done;
+  $('#backLabel').textContent = x.back;
+  const home = '/?' + language;
+  $('#backHome').href = home;
+  $('#homeLink').href = home;
+  updateSettings();
+}
+
+function showTab(name, save) {
+  ['imprint', 'privacy'].forEach((id) => {
+    $('#' + id).hidden = id !== name;
+    const tab = $('[data-tab="' + id + '"]');
+    tab.setAttribute('aria-selected', String(id === name));
+    tab.tabIndex = id === name ? 0 : -1;
+  });
+  if (save) history.replaceState(null, '', location.pathname + location.search + '#' + name);
+}
+document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab, true)));
+
+root.dataset.theme = safeGet('crezi-theme', 'dark');
+root.dataset.motion = safeGet('crezi-motion', matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on');
+const panel = $('#settingsPanel');
+$('#themeSwitch').addEventListener('click', () => {
+  const swap = () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; safeSet('crezi-theme', root.dataset.theme); updateSettings(); };
+  if (document.startViewTransition && root.dataset.motion === 'on') document.startViewTransition(swap); else swap();
+});
+$('#motionSwitch').addEventListener('click', () => { root.dataset.motion = root.dataset.motion === 'on' ? 'off' : 'on'; safeSet('crezi-motion', root.dataset.motion); updateSettings(); });
+$('#settingsToggle').addEventListener('click', () => panel.showModal());
+$('#settingsClose').addEventListener('click', () => panel.close());
+$('#settingsDone').addEventListener('click', () => panel.close());
+panel.addEventListener('click', (event) => { if (event.target === panel) panel.close(); });
+$('#year').textContent = new Date().getFullYear();
+applyLanguage(start);
+showTab(location.hash === '#imprint' ? 'imprint' : 'privacy', false);
+  </script>
+</body>
+</html>
