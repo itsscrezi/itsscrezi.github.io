@@ -632,6 +632,11 @@ html.is-oops body>:not(.oops){visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){#beats .beat-grid>.beat-card{animation:none}}
 :root[data-motion="off"] #beats .beat-grid>.beat-card{animation:none}
 :root[data-motion="off"] #beats .beat-card,:root[data-motion="off"] #beatFilterPanel .setting-row{transition:none}
+/* layout fixes for phones and other screens */
+.contact-form input.visually-hidden{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}
+@media (max-width:620px){.contact-form .form-spacer{display:none}}
+@media (max-width:380px){#discography #musicGrid{grid-template-columns:minmax(0,1fr)!important}}
+@media (min-width:621px) and (max-width:900px){#beats #beatGrid{grid-template-columns:minmax(0,1fr)!important}#beats .beat-card{display:flex;flex-direction:row;align-items:center}#beats .beat-card .beat-body{flex:1;min-width:0}#beats .beat-card.is-fav{padding-top:44px}}
 </style>
   <link rel="expect" href="#pageEnd" blocking="render">
 </head>
@@ -1003,7 +1008,7 @@ function attachCover(track, cover, image) {
       lookup();
     };
     if (track.coverSmall) {
-      image.sizes = '(max-width: 620px) 45vw, 520px';
+      image.sizes = '(max-width: 380px) 90vw, (max-width: 620px) 45vw, 520px';
       image.srcset = `${track.coverSmall} 360w, ${track.cover} 600w`;
     }
     image.src = track.cover;
