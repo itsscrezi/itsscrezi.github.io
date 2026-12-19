@@ -6,4 +6,5 @@
   "05": {"genre": "Melodic Trap", "bpm": 160, "favorite": false},
   "06": {"genre": "Trap", "bpm": 105, "favorite": true},
   "07": {"genre": "Trap", "bpm": 115, "favorite": false}
+  "08": {"genre": "Basshall", "bpm": 103, "favorite": false}
 }
